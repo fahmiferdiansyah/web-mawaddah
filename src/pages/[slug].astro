@@ -24,8 +24,8 @@ export async function getStaticPaths() {
     params: { slug: key },
     props: { kind: 'kategori' as const, key, items: all.filter((p) => p.data.pilar === key) },
   }));
-  // /stam/ punya halaman pendaratan sendiri: src/pages/stam.astro
-  const programs = all.filter((entry) => entry.id !== 'stam').map((entry) => ({
+  // /stam/ dan /smp-mbs/ punya halaman pendaratan sendiri: src/pages/stam.astro, src/pages/smp-mbs.astro
+  const programs = all.filter((entry) => entry.id !== 'stam' && entry.id !== 'smp-mbs').map((entry) => ({
     params: { slug: entry.id },
     props: {
       kind: 'program' as const,

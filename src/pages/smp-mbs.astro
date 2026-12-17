@@ -1,0 +1,684 @@
+---
+/**
+ * Halaman pendaratan PSB SMP Mawaddah Bilingual School (MBS) — /smp-mbs/
+ * Tema: biru amanah, hijau ilmu, kuning semangat (dari panduan logo SMP MBS).
+ * Biaya & gelombang dibaca dari `mbsInfo` di src/data/site.ts.
+ */
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import { mbsInfo, site, legalitas, waLinkTo } from '../data/site';
+
+import lockup from '../assets/smp-mbs/lockup.webp';
+import lockupLight from '../assets/smp-mbs/lockup-light.webp';
+import mark from '../assets/smp-mbs/mark.webp';
+import markLight from '../assets/smp-mbs/mark-light.webp';
+import gedung from '../assets/foto/program/stam.png';
+
+const { biaya, gelombang, admin, tahunAjaran } = mbsInfo;
+const rp = (n: number) => 'Rp' + n.toLocaleString('id-ID');
+const g1 = gelombang[0];
+
+const pesan = {
+  tanya: `Assalamu’alaikum, saya ingin bertanya tentang PSB SMP Mawaddah Bilingual School TA ${tahunAjaran}.`,
+  daftar: `Assalamu’alaikum, saya ingin mendaftarkan putra saya di SMP Mawaddah Bilingual School TA ${tahunAjaran}. Mohon informasi formulir dan persyaratannya.`,
+  boarding: `Assalamu’alaikum, saya ingin mendaftar SMP Mawaddah Bilingual School program Boarding TA ${tahunAjaran}.`,
+  non: `Assalamu’alaikum, saya ingin mendaftar SMP Mawaddah Bilingual School program Non-Boarding TA ${tahunAjaran}.`,
+};
+const wa = (k: keyof typeof pesan) => waLinkTo(admin.wa, pesan[k]);
+
+const kurikulum = [
+  { no: '01', ikon: 'book', judul: 'Kurikulum Dikbud', sub: 'Pendidikan nasional berstandar tinggi', teks: 'Mata pelajaran nasional diajarkan sesuai standar pemerintah, sehingga ijazah dan jenjang lanjutan putra Anda tetap terjamin.' },
+  { no: '02', ikon: 'moon', judul: 'I’dad Lughowi LIPIA', sub: 'Penguatan bahasa Arab secara intensif', teks: 'Program persiapan bahasa Arab mengikuti I’dad Lughowi LIPIA, agar santri terbiasa membaca, memahami, dan berbicara dengan bahasa Al-Qur’an.' },
+  { no: '03', ikon: 'cap', judul: 'Cambridge Curriculum', sub: 'Bahasa Inggris dan kompetensi global', teks: 'Penguasaan bahasa Inggris dan cara berpikir global melalui Cambridge Curriculum, bekal menghadapi dunia yang makin terbuka.' },
+] as const;
+
+const alasan = [
+  { ikon: 'star8', judul: 'Pendidikan Islami berkarakter', teks: 'Adab dan akhlak ditanamkan dalam keseharian, bukan hanya di ruang kelas.' },
+  { ikon: 'book', judul: 'Tiga kurikulum unggulan', teks: 'Nasional, bahasa Arab, dan bahasa Inggris dalam satu sekolah.' },
+  { ikon: 'home', judul: 'Lingkungan nyaman & kondusif', teks: 'Belajar di Graha Mawaddah, Pondok Ranggon, Jakarta Timur.' },
+  { ikon: 'users', judul: 'Guru profesional', teks: 'Pendidik yang kompeten di bidangnya dan sabar membimbing.' },
+  { ikon: 'sprout', judul: 'Pembinaan holistik', teks: 'Ilmu, ibadah, karakter, dan kemandirian dibina bersama.' },
+] as const;
+
+const alur = [
+  { judul: 'Chat admin PSB', teks: 'Hubungi admin melalui WhatsApp untuk meminta formulir dan informasi lengkap.' },
+  { judul: 'Isi formulir & berkas', teks: 'Lengkapi data calon siswa dan berkas yang diminta panitia.' },
+  { judul: 'Seleksi & pengumuman', teks: 'Ikuti tahapan seleksi sesuai jadwal yang disampaikan panitia.' },
+  { judul: 'Pembayaran & daftar ulang', teks: 'Lunasi uang masuk, lalu putra Anda siap memulai tahun ajaran baru.' },
+] as const;
+
+const faq = [
+  { q: 'Siapa yang bisa mendaftar?', a: `SMP Mawaddah Bilingual School <strong>khusus putra</strong>, untuk calon siswa yang akan masuk jenjang SMP pada Tahun Ajaran ${tahunAjaran}.` },
+  { q: 'Berapa biaya pendidikannya?', a: `Uang masuk <strong>${rp(biaya.uangMasuk)}</strong> (belum termasuk SPP bulan Juli 2027). SPP bulanan <strong>${rp(biaya.sppBoarding)}</strong> untuk Boarding dan <strong>${rp(biaya.sppNonBoarding)}</strong> untuk Non-Boarding. Daftar ulang ${rp(biaya.daftarUlang)} setiap kenaikan kelas.` },
+  { q: 'Apa beda Boarding dan Non-Boarding?', a: 'Boarding adalah pesantren terpadu: siswa tinggal di asrama dan dibina sepanjang hari. Non-Boarding adalah program reguler: siswa belajar di sekolah lalu pulang ke rumah. Kurikulumnya sama.' },
+  { q: 'Kurikulum apa saja yang dipakai?', a: 'Tiga kurikulum: Kurikulum Dikbud (nasional), I’dad Lughowi LIPIA untuk penguatan bahasa Arab, dan Cambridge Curriculum untuk bahasa Inggris dan kompetensi global.' },
+  { q: 'Kapan pendaftaran dibuka?', a: `Gelombang pertama dibuka <strong>${g1.label}</strong>.` },
+  { q: 'Bagaimana cara mendaftar?', a: `Hubungi admin PSB melalui WhatsApp di <a href="${wa('daftar')}" target="_blank" rel="noopener">${admin.tampil}</a>. Admin akan mengirim formulir, persyaratan, dan jadwal seleksi.` },
+  { q: 'Di mana lokasi sekolah?', a: `Di Graha Mawaddah, ${mbsInfo.alamat}. <a href="${mbsInfo.peta}" target="_blank" rel="noopener">Buka di Google Maps</a>.` },
+];
+
+const strip = (h: string) => h.replace(/<[^>]+>/g, '');
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'School',
+    name: mbsInfo.nama,
+    alternateName: mbsInfo.singkat,
+    url: new URL('/smp-mbs/', Astro.site).toString(),
+    image: new URL('/og-smp-mbs.jpg', Astro.site).toString(),
+    parentOrganization: { '@type': 'NGO', name: site.name },
+    address: { '@type': 'PostalAddress', streetAddress: 'Jl. Swadaya 1 No. 59, Pondok Ranggon, Cipayung', addressLocality: 'Jakarta Timur', addressRegion: 'DKI Jakarta', postalCode: '13860', addressCountry: 'ID' },
+    telephone: '+' + admin.wa,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: strip(f.a) } })),
+  },
+];
+
+const waves = gelombang.map((g) => ({ no: g.no, label: g.label, start: `${g.buka}T00:00:00+07:00`, end: `${g.tutup}T23:59:59+07:00` }));
+---
+<Base
+  bare
+  bodyClass="mbs"
+  themeColor="#1f4e9c"
+  title={`PSB SMP Mawaddah Bilingual School TA ${tahunAjaran} · Khusus Putra`}
+  description={`Penerimaan Siswa Baru SMP Mawaddah Bilingual School TA ${tahunAjaran}, khusus putra. Kurikulum Dikbud, I’dad Lughowi LIPIA, dan Cambridge. Boarding & Non-Boarding di Jakarta Timur. Gelombang 1: ${g1.label}.`}
+  image="/og-smp-mbs.jpg"
+>
+  <Fragment slot="head">
+    {jsonLd.map((d) => <script type="application/ld+json" set:html={JSON.stringify(d)} />)}
+    <script type="application/json" id="mbs-waves" set:html={JSON.stringify(waves)} />
+  </Fragment>
+
+  <!-- Pita pengumuman -->
+  <div class="m-announce">
+    <a href="#biaya" class="m-announce-in">
+      <Icon name="calendar" />
+      <span><strong data-wave-label>PSB Gelombang 1 · {g1.pendek}</strong></span>
+      <span class="m-announce-left" data-days-left hidden></span>
+    </a>
+  </div>
+
+  <!-- Header -->
+  <header class="m-header">
+    <div class="m-wrap m-header-in">
+      <a href="#atas" class="m-brand" aria-label="SMP Mawaddah Bilingual School">
+        <Image src={lockup} alt="SMP Mawaddah Bilingual School" width={360} loading="eager" />
+      </a>
+      <nav class="m-nav" aria-label="Navigasi halaman">
+        <a href="#kurikulum">Kurikulum</a>
+        <a href="#program">Boarding</a>
+        <a href="#biaya">Biaya</a>
+        <a href="#alur">Cara Daftar</a>
+        <a href="#faq">Tanya Jawab</a>
+      </nav>
+      <a class="m-btn m-btn-sun m-btn-sm" href={wa('daftar')} target="_blank" rel="noopener"><Icon name="chat" /> <span>Daftar<span class="m-hide-sm"> Sekarang</span></span></a>
+    </div>
+  </header>
+
+  <!-- HERO -->
+  <section class="m-hero" id="atas">
+    <Image class="m-hero-mark" src={markLight} alt="" aria-hidden="true" loading="eager" />
+    <div class="m-wrap m-hero-grid">
+      <div class="m-hero-copy">
+        <p class="m-chip m-rise" style="--d:0ms"><span class="m-dot"></span> PSB · Penerimaan Siswa Baru · TA {tahunAjaran}</p>
+        <h1 class="m-h1 m-rise" style="--d:90ms">
+          Fasih bahasa Al-Qur’an.
+          <span>Siap bicara pada dunia.</span>
+        </h1>
+        <p class="m-hero-lead m-rise" style="--d:180ms">
+          SMP berasrama dan reguler <strong>khusus putra</strong> di Jakarta Timur, dengan <strong>tiga kurikulum</strong> dalam satu sekolah: nasional, bahasa Arab I’dad Lughowi LIPIA, dan Cambridge.
+        </p>
+        <div class="m-cta-row m-rise" style="--d:270ms">
+          <a class="m-btn m-btn-sun m-btn-lg" href={wa('daftar')} target="_blank" rel="noopener"><Icon name="chat" /> Daftar via WhatsApp</a>
+          <a class="m-btn m-btn-ghost m-btn-lg" href="#biaya">Lihat biaya <Icon name="arrow-right" /></a>
+        </div>
+        <ul class="m-hero-points m-rise" style="--d:360ms">
+          <li><Icon name="check" /> Khusus putra</li>
+          <li><Icon name="check" /> Boarding &amp; Non-Boarding</li>
+          <li><Icon name="check" /> Gedung Graha Mawaddah</li>
+        </ul>
+      </div>
+
+      <div class="m-hero-visual m-rise" style="--d:240ms">
+        <figure class="m-hero-photo">
+          <Image src={gedung} alt="Gedung Graha Mawaddah, tempat SMP Mawaddah Bilingual School" widths={[480, 800, 1080]} sizes="(min-width: 980px) 30rem, 90vw" loading="eager" />
+        </figure>
+        <span class="m-badge-putra"><Icon name="user" /> Khusus <b>Putra</b></span>
+        <aside class="m-timer" aria-label="Hitung mundur pendaftaran">
+          <p class="m-timer-k"><span class="m-live"></span> <span data-timer-title>Gelombang 1</span></p>
+          <div class="m-cd" data-countdown role="timer" aria-live="off">
+            <div><b data-cd="d">00</b><span>hari</span></div>
+            <div><b data-cd="h">00</b><span>jam</span></div>
+            <div><b data-cd="m">00</b><span>menit</span></div>
+            <div><b data-cd="s">00</b><span>detik</span></div>
+          </div>
+          <p class="m-timer-n" data-timer-note>{g1.label}</p>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- PITA ANGKA -->
+  <section class="m-ribbon" aria-label="Sekilas SMP MBS">
+    <div class="m-wrap m-ribbon-grid">
+      <div><b><span class="count" data-count="3">3</span> Kurikulum</b><span>Dikbud · LIPIA · Cambridge</span></div>
+      <div><b><span class="count" data-count="2">2</span> Bahasa</b><span>Arab dan Inggris, setiap hari</span></div>
+      <div><b><span class="count" data-count="2">2</span> Pilihan</b><span>Boarding atau Non-Boarding</span></div>
+      <div><b>Sejak <span class="count" data-count={site.founded}>{site.founded}</span></b><span>Yayasan Mawaddah Indonesia</span></div>
+    </div>
+  </section>
+
+  <!-- KURIKULUM -->
+  <section class="m-sec" id="kurikulum">
+    <div class="m-wrap">
+      <header class="m-head" data-reveal>
+        <p class="m-kicker">Keunggulan kami</p>
+        <h2 class="m-h2">Tiga kurikulum, <em>satu tujuan:</em> anak yang berilmu, beradab, dan percaya diri.</h2>
+        <p class="m-lead">Putra Anda tidak perlu memilih antara sekolah umum, penguatan bahasa Arab, atau bahasa Inggris. Di SMP MBS ketiganya berjalan bersama.</p>
+      </header>
+      <div class="m-kur">
+        {kurikulum.map((k, i) => (
+          <article class="m-card" data-reveal style={`--i:${i}`}>
+            <span class="m-card-no">{k.no}</span>
+            <span class="m-ico"><Icon name={k.ikon} /></span>
+            <h3>{k.judul}</h3>
+            <p class="m-card-sub">{k.sub}</p>
+            <p>{k.teks}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- MODEL PENDIDIKAN -->
+  <section class="m-sec m-sky" id="program">
+    <div class="m-wrap">
+      <header class="m-head m-center" data-reveal>
+        <p class="m-kicker">Model pendidikan</p>
+        <h2 class="m-h2">Pilih yang paling cocok <em>untuk keluarga Anda.</em></h2>
+        <p class="m-lead">Kurikulumnya sama. Yang berbeda hanya di mana putra Anda beristirahat setelah belajar.</p>
+      </header>
+      <div class="m-models">
+        <article class="m-model m-model-b" data-reveal>
+          <p class="m-model-tag">Pesantren terpadu</p>
+          <h3>Boarding</h3>
+          <p>Tinggal di asrama, dibina sepanjang hari: ibadah berjamaah, pembiasaan bahasa, dan kemandirian.</p>
+          <p class="m-model-price"><b>{rp(biaya.sppBoarding)}</b><span>SPP per bulan</span></p>
+          <a class="m-btn m-btn-sun m-btn-block" href={wa('boarding')} target="_blank" rel="noopener"><Icon name="chat" /> Tanya program Boarding</a>
+        </article>
+        <article class="m-model" data-reveal style="--i:1">
+          <p class="m-model-tag">Reguler</p>
+          <h3>Non-Boarding</h3>
+          <p>Belajar di sekolah pada jam pelajaran, lalu pulang dan tetap dekat dengan keluarga setiap hari.</p>
+          <p class="m-model-price"><b>{rp(biaya.sppNonBoarding)}</b><span>SPP per bulan</span></p>
+          <a class="m-btn m-btn-blue m-btn-block" href={wa('non')} target="_blank" rel="noopener"><Icon name="chat" /> Tanya program Non-Boarding</a>
+        </article>
+      </div>
+      <p class="m-tagline" data-reveal>Pilihan tepat untuk <em>masa depan anak Anda.</em></p>
+    </div>
+  </section>
+
+  <!-- MENGAPA -->
+  <section class="m-sec" id="mengapa">
+    <div class="m-wrap m-why">
+      <div class="m-why-photo" data-reveal>
+        <figure><Image src={gedung} alt="Gedung Graha Mawaddah di Pondok Ranggon, Jakarta Timur" widths={[480, 800]} sizes="(min-width: 960px) 28rem, 90vw" /></figure>
+        <a class="m-map" href={mbsInfo.peta} target="_blank" rel="noopener"><Icon name="map-pin" /> <span><b>Graha Mawaddah</b><small>Pondok Ranggon, Cipayung, Jakarta Timur</small></span></a>
+      </div>
+      <div data-reveal style="--i:1">
+        <p class="m-kicker">Mengapa memilih kami</p>
+        <h2 class="m-h2">Sekolah yang terasa seperti <em>rumah kedua.</em></h2>
+        <ul class="m-reasons">
+          {alasan.map((a) => (
+            <li>
+              <span class="m-tick"><Icon name="check" /></span>
+              <div><h3>{a.judul}</h3><p>{a.teks}</p></div>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- BIAYA -->
+  <section class="m-sec m-blue" id="biaya">
+    <Image class="m-price-mark" src={markLight} alt="" aria-hidden="true" />
+    <div class="m-wrap m-price-grid">
+      <div class="m-price-copy" data-reveal>
+        <p class="m-kicker m-kicker-sun">Biaya pendidikan</p>
+        <h2 class="m-h2">Biaya yang jelas, <em>tertulis terbuka.</em></h2>
+        <p class="m-lead">Tidak ada angka yang disembunyikan. Pilih model pendidikan untuk melihat perkiraan pembayaran pertama.</p>
+        <div class="m-toggle" role="radiogroup" aria-label="Pilih model pendidikan">
+          <button type="button" role="radio" aria-checked="true" data-plan="b">Boarding</button>
+          <button type="button" role="radio" aria-checked="false" data-plan="n">Non-Boarding</button>
+        </div>
+        <div class="m-first">
+          <p>Perkiraan pembayaran pertama</p>
+          <p class="m-first-n" data-first data-b={rp(biaya.uangMasuk + biaya.sppBoarding)} data-n={rp(biaya.uangMasuk + biaya.sppNonBoarding)}>{rp(biaya.uangMasuk + biaya.sppBoarding)}</p>
+          <small>Uang masuk {rp(biaya.uangMasuk)} + SPP bulan Juli 2027 (<span data-spp data-b={rp(biaya.sppBoarding)} data-n={rp(biaya.sppNonBoarding)}>{rp(biaya.sppBoarding)}</span>)</small>
+        </div>
+      </div>
+
+      <div class="m-bill" data-reveal style="--i:1">
+        <p class="m-bill-head">Rincian biaya · TA {tahunAjaran}</p>
+        <dl>
+          <div class="m-bill-main"><dt>Uang masuk <small>Belum termasuk SPP bulan Juli 2027</small></dt><dd>{rp(biaya.uangMasuk)}</dd></div>
+          <div><dt>SPP Boarding <small>per bulan</small></dt><dd>{rp(biaya.sppBoarding)}</dd></div>
+          <div><dt>SPP Non-Boarding <small>per bulan</small></dt><dd>{rp(biaya.sppNonBoarding)}</dd></div>
+          <div><dt>Daftar ulang <small>setiap kenaikan kelas</small></dt><dd>{rp(biaya.daftarUlang)}</dd></div>
+        </dl>
+        <a class="m-btn m-btn-sun m-btn-block m-btn-lg" href={wa('daftar')} target="_blank" rel="noopener"><Icon name="chat" /> Daftarkan Putra Saya</a>
+        <p class="m-bill-note">Ketentuan pembayaran lengkap disampaikan langsung oleh admin PSB.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ALUR & JADWAL -->
+  <section class="m-sec m-sky" id="alur">
+    <div class="m-wrap">
+      <header class="m-head m-center" data-reveal>
+        <p class="m-kicker">Cara mendaftar</p>
+        <h2 class="m-h2">Empat langkah <em>menuju bangku SMP MBS.</em></h2>
+      </header>
+      <ol class="m-steps">
+        {alur.map((a, i) => (
+          <li class="m-step" data-reveal style={`--i:${i}`}>
+            <span class="m-step-no">{i + 1}</span>
+            <h3>{a.judul}</h3>
+            <p>{a.teks}</p>
+          </li>
+        ))}
+      </ol>
+
+      <div class="m-wave" data-reveal>
+        <span class="m-wave-ico"><Icon name="calendar" /></span>
+        <div>
+          <p class="m-wave-n">Gelombang Pertama</p>
+          <p class="m-wave-d">{g1.label}</p>
+        </div>
+        <p class="m-wave-s" data-wave-status>Segera dibuka</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- YAYASAN -->
+  <section class="m-sec" id="yayasan">
+    <div class="m-wrap m-org" data-reveal>
+      <Image src={mark} alt="" aria-hidden="true" width={120} class="m-org-mark" />
+      <div>
+        <p class="m-kicker">Di balik SMP MBS</p>
+        <h2 class="m-h2 m-h2-sm">Dikelola <em>Yayasan Mawaddah Indonesia</em>, lembaga dakwah, pendidikan, dan sosial sejak {site.founded}.</h2>
+        <p class="m-lead">Yayasan yang juga mengelola Wesal TV, pesantren Taisiru Ar-Rahman Boarding School, STAM, wakaf mushaf Al-Qur’an, serta pembangunan masjid dan sumur. Berbadan hukum dengan {legalitas[1].value}.</p>
+        <a class="m-link" href="/profil/">Kenali yayasan <Icon name="arrow-right" /></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="m-sec m-sky" id="faq">
+    <div class="m-wrap m-faq-wrap">
+      <header class="m-head" data-reveal>
+        <p class="m-kicker">Tanya jawab</p>
+        <h2 class="m-h2">Yang paling sering <em>ditanyakan.</em></h2>
+        <p class="m-lead">Belum menemukan jawabannya? Tanyakan langsung kepada admin PSB.</p>
+        <a class="m-btn m-btn-blue" href={wa('tanya')} target="_blank" rel="noopener"><Icon name="chat" /> Chat admin PSB</a>
+      </header>
+      <div class="m-faq" data-reveal style="--i:1">
+        {faq.map((f, i) => (
+          <details class="m-q" open={i === 0}>
+            <summary><span>{f.q}</span><Icon name="chevron-down" /></summary>
+            <div class="m-a" set:html={f.a} />
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- PENUTUP -->
+  <section class="m-final" id="daftar">
+    <div class="m-wrap m-final-in">
+      <Image src={markLight} alt="" aria-hidden="true" width={96} class="m-final-mark" />
+      <h2 class="m-h2">Satu langkah hari ini, <em>bekal seumur hidup untuk putra Anda.</em></h2>
+      <p class="m-lead">PSB SMP Mawaddah Bilingual School TA {tahunAjaran} · Gelombang pertama {g1.label}.</p>
+      <div class="m-cta-row m-cta-center">
+        <a class="m-btn m-btn-sun m-btn-lg" href={wa('daftar')} target="_blank" rel="noopener"><Icon name="chat" /> Hubungi Admin · {admin.tampil}</a>
+      </div>
+    </div>
+  </section>
+
+  <footer class="m-footer">
+    <div class="m-wrap m-footer-in">
+      <div>
+        <Image src={lockupLight} alt="SMP Mawaddah Bilingual School" width={360} />
+        <p class="m-footer-t">SMP Mawaddah Bilingual School · unit pendidikan Yayasan Mawaddah Indonesia.</p>
+      </div>
+      <address>
+        <p><Icon name="map-pin" /> {mbsInfo.alamat}</p>
+        <p><Icon name="phone" /> {admin.tampil} ({admin.nama})</p>
+      </address>
+      <div class="m-footer-l">
+        <nav aria-label="Tautan situs"><a href="/">Situs Yayasan Mawaddah Indonesia</a><a href="/psb/">PSB &amp; PMB</a><a href="/kontak/">Kontak</a></nav>
+        <p>© {new Date().getFullYear()} Yayasan Mawaddah Indonesia</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Bilah CTA seluler -->
+  <div class="m-mbar" data-mbar>
+    <a class="m-btn m-btn-sun" href={wa('daftar')} target="_blank" rel="noopener"><Icon name="chat" /> Daftar via WhatsApp</a>
+  </div>
+</Base>
+
+<script>
+  type Wave = { no: number; label: string; start: string; end: string };
+  const waves: Wave[] = JSON.parse(document.getElementById('mbs-waves')?.textContent ?? '[]');
+  const pad = (n: number) => String(n).padStart(2, '0');
+  const $$ = <T extends HTMLElement>(s: string) => [...document.querySelectorAll<T>(s)];
+  const set = (s: string, t: string) => $$(s).forEach((e) => (e.textContent = t));
+
+  function tick() {
+    const now = Date.now();
+    const cur = waves.find((w) => new Date(w.end).getTime() > now);
+    if (!cur) {
+      set('[data-timer-title]', 'Pendaftaran');
+      set('[data-timer-note]', 'Gelombang 1 telah ditutup. Hubungi admin untuk info berikutnya.');
+      set('[data-wave-label]', 'Hubungi admin PSB untuk info gelombang berikutnya');
+      set('[data-wave-status]', 'Telah ditutup');
+      $$('[data-countdown]').forEach((e) => (e.hidden = true));
+      return;
+    }
+    const open = new Date(cur.start).getTime() <= now;
+    const target = open ? new Date(cur.end).getTime() : new Date(cur.start).getTime();
+    const ms = Math.max(0, target - now);
+    const d = Math.floor(ms / 864e5), h = Math.floor(ms / 36e5) % 24, m = Math.floor(ms / 6e4) % 60, s = Math.floor(ms / 1e3) % 60;
+    const v: Record<string, string> = { d: pad(d), h: pad(h), m: pad(m), s: pad(s) };
+    $$('[data-cd]').forEach((e) => (e.textContent = v[e.dataset.cd!]));
+    set('[data-timer-title]', open ? `Gelombang ${cur.no} ditutup dalam` : `Gelombang ${cur.no} dibuka dalam`);
+    set('[data-wave-status]', open ? 'Sedang dibuka' : 'Segera dibuka');
+    const left = d > 0 ? `${d} hari lagi` : h > 0 ? `${h} jam lagi` : 'hari terakhir';
+    $$('[data-days-left]').forEach((e) => { e.hidden = false; e.textContent = open ? `· ditutup ${left}` : `· dibuka ${left}`; });
+  }
+  tick();
+  let timer = window.setInterval(tick, 1000);
+  document.addEventListener('visibilitychange', () => {
+    window.clearInterval(timer);
+    if (!document.hidden) { tick(); timer = window.setInterval(tick, 1000); }
+  });
+
+  // Pilihan Boarding / Non-Boarding untuk perkiraan pembayaran pertama
+  const btns = $$<HTMLButtonElement>('[data-plan]');
+  btns.forEach((b) => b.addEventListener('click', () => {
+    const p = b.dataset.plan!;
+    btns.forEach((x) => x.setAttribute('aria-checked', String(x === b)));
+    $$('[data-first], [data-spp]').forEach((e) => (e.textContent = e.dataset[p] ?? ''));
+  }));
+
+  // Bilah CTA seluler: muncul setelah hero lewat, hilang di bagian biaya/penutup
+  const bar = document.querySelector<HTMLElement>('[data-mbar]');
+  const hero = document.getElementById('atas');
+  if (bar && hero && 'IntersectionObserver' in window) {
+    let heroOut = false, ctaIn = false;
+    const apply = () => bar.classList.toggle('is-on', heroOut && !ctaIn);
+    new IntersectionObserver(([e]) => { heroOut = !e.isIntersecting; apply(); }).observe(hero);
+    const io = new IntersectionObserver((es) => { ctaIn = es.some((e) => e.isIntersecting); apply(); });
+    ['biaya', 'daftar'].forEach((id) => { const el = document.getElementById(id); if (el) io.observe(el); });
+  }
+</script>
+
+<style is:global>
+  body.mbs {
+    --blue: #1f4e9c;
+    --blue-deep: #143a78;
+    --blue-ink: #0f2a57;
+    --teal: #2e9e8f;
+    --teal-light: #8fe0d3;
+    --sun: #f2b630;
+    --sun-light: #ffd877;
+    --sky: #eef5ff;
+    --sky-2: #dbe8fb;
+    --ink: #13233f;
+    --ink-soft: #4a5872;
+    --line: rgb(19 35 63 / 0.12);
+    --paper: #fff;
+    --m-gutter: clamp(1.25rem, 0.6rem + 3.2vw, 3.5rem);
+    background: #fff;
+    color: var(--ink);
+  }
+  .mbs ::selection { background: var(--sun-light); color: var(--blue-ink); }
+  .mbs :focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
+  .mbs .m-hero :focus-visible, .mbs .m-blue :focus-visible, .mbs .m-final :focus-visible, .mbs .m-footer :focus-visible { outline-color: var(--sun-light); }
+  .mbs .m-wrap { width: min(100% - 2 * var(--m-gutter), 74rem); margin-inline: auto; }
+  .mbs section[id] { scroll-margin-top: 4.5rem; }
+  .mbs .m-hide-sm { display: none; }
+  @media (min-width: 640px) { .mbs .m-hide-sm { display: inline; } }
+
+  /* Pita */
+  .m-announce { background: var(--sun); color: var(--blue-ink); }
+  .m-announce-in { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 0.2rem 0.6rem; padding: 0.55rem var(--m-gutter); font-size: 0.85rem; text-align: center; line-height: 1.35; }
+  .m-announce-left { font-weight: 700; }
+  @media (max-width: 639px) { .m-announce-in .icon { display: none; } }
+
+  /* Header */
+  .m-header { position: sticky; top: 0; z-index: 40; background: rgb(255 255 255 / 0.94); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+  .m-header-in { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 4.25rem; }
+  .m-brand img { height: 2.5rem; width: auto; }
+  .m-nav { display: none; gap: 1.75rem; font-size: 0.92rem; font-weight: 600; color: var(--ink-soft); }
+  .m-nav a { padding: 0.4rem 0; transition: color 200ms; }
+  .m-nav a:hover { color: var(--blue); }
+  @media (min-width: 1000px) { .m-nav { display: flex; } }
+
+  /* Tombol */
+  .m-btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.55em; min-height: 3rem; padding: 0.8rem 1.4rem; border-radius: 999px; font-weight: 700; font-size: 0.95rem; line-height: 1.2; text-align: center; transition: transform 160ms var(--ease-out), box-shadow 300ms, background 300ms, color 300ms; cursor: pointer; }
+  .m-btn:active { transform: scale(0.97); }
+  .m-btn-sm { min-height: 2.6rem; padding: 0.5rem 1.1rem; font-size: 0.875rem; }
+  .m-btn-lg { min-height: 3.4rem; padding: 0.95rem 1.75rem; font-size: 1rem; }
+  .m-btn-block { width: 100%; }
+  .m-btn-sun { background: var(--sun); color: var(--blue-ink); box-shadow: 0 1px 0 rgb(255 255 255 / 0.5) inset, 0 10px 24px -12px rgb(242 182 48 / 0.9); }
+  .m-btn-blue { background: var(--blue); color: #fff; }
+  .m-btn-ghost { box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 0.55); color: #fff; }
+  @media (hover: hover) {
+    .m-btn-sun:hover { transform: translateY(-2px); background: var(--sun-light); }
+    .m-btn-blue:hover { background: var(--blue-deep); }
+    .m-btn-ghost:hover { background: #fff; color: var(--blue); }
+  }
+
+  /* Hero */
+  .m-hero { position: relative; overflow: clip; isolation: isolate; color: #fff; padding-block: clamp(2.5rem, 1.5rem + 5vw, 6rem) clamp(3rem, 2rem + 4vw, 6rem); background:
+    radial-gradient(50rem 30rem at 90% -10%, rgb(46 158 143 / 0.35), transparent 60%),
+    radial-gradient(40rem 26rem at -10% 110%, rgb(242 182 48 / 0.18), transparent 60%),
+    linear-gradient(160deg, #2459b0 0%, var(--blue) 45%, var(--blue-ink) 100%); }
+  .m-hero-mark { position: absolute; z-index: -1; left: -8%; bottom: -20%; width: min(60vw, 34rem); height: auto; opacity: 0.06; pointer-events: none; }
+  .m-hero-grid { display: grid; gap: 3rem; align-items: center; }
+  @media (min-width: 980px) { .m-hero-grid { grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.9fr); gap: 3.5rem; } }
+  .m-rise { animation: m-rise 1s var(--ease-out) both; animation-delay: var(--d, 0ms); }
+  @keyframes m-rise { from { opacity: 0; transform: translateY(22px); } }
+  .m-chip { display: inline-flex; align-items: center; gap: 0.6rem; padding: 0.45rem 1rem; border-radius: 999px; background: rgb(255 255 255 / 0.12); border: 1px solid rgb(255 255 255 / 0.25); font-size: 0.8rem; font-weight: 600; letter-spacing: 0.03em; }
+  .m-dot { flex: none; width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--sun); }
+  .m-h1 { margin-top: 1.4rem; font-size: clamp(2.5rem, 1.3rem + 5vw, 4.4rem); font-weight: 800; line-height: 1.04; letter-spacing: -0.035em; text-wrap: balance; }
+  .m-h1 span { display: block; color: var(--sun); }
+  .m-hero-lead { margin-top: 1.5rem; max-width: 34rem; font-size: clamp(1.05rem, 1rem + 0.35vw, 1.22rem); line-height: 1.65; color: #d9e5fa; }
+  .m-hero-lead strong { color: #fff; }
+  .m-cta-row { display: flex; flex-wrap: wrap; gap: 0.9rem; margin-top: 2rem; }
+  .m-cta-center { justify-content: center; }
+  @media (max-width: 520px) { .m-cta-row .m-btn { width: 100%; } }
+  .m-hero-points { list-style: none; padding: 0; margin-top: 1.75rem; display: flex; flex-wrap: wrap; gap: 0.6rem 1.5rem; font-size: 0.95rem; color: #d9e5fa; }
+  .m-hero-points li { display: flex; align-items: center; gap: 0.5rem; }
+  .m-hero-points .icon { color: var(--teal-light); stroke-width: 2.4; }
+
+  .m-hero-visual { position: relative; max-width: 30rem; width: 100%; justify-self: center; padding-bottom: 4.5rem; }
+  .m-hero-photo { border-radius: 10rem 10rem 1.5rem 1.5rem; overflow: hidden; aspect-ratio: 4 / 4.6; border: 6px solid rgb(255 255 255 / 0.9); box-shadow: 0 40px 80px -30px rgb(0 0 0 / 0.55); }
+  .m-hero-photo img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
+  .m-badge-putra { position: absolute; top: 1.25rem; left: -0.75rem; display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.55rem 1rem; border-radius: 999px; background: var(--sun); color: var(--blue-ink); font-size: 0.95rem; box-shadow: 0 14px 30px -14px rgb(0 0 0 / 0.5); transform: rotate(-4deg); }
+  .m-badge-putra b { font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; }
+  .m-timer { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); width: min(100%, 24rem); padding: 1.1rem 1.2rem 1rem; border-radius: 1.4rem; background: #fff; color: var(--ink); box-shadow: 0 30px 60px -24px rgb(0 0 0 / 0.55); }
+  .m-timer-k { display: flex; align-items: center; justify-content: center; gap: 0.5rem; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--blue); }
+  .m-live { width: 0.55rem; height: 0.55rem; border-radius: 50%; background: var(--teal); animation: m-live 1.8s infinite; flex: none; }
+  @keyframes m-live { 0% { box-shadow: 0 0 0 0 rgb(46 158 143 / 0.6); } 70%, 100% { box-shadow: 0 0 0 9px rgb(46 158 143 / 0); } }
+  .m-cd { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.45rem; margin-top: 0.75rem; }
+  .m-cd > div { background: var(--sky); border-radius: 0.8rem; padding: 0.55rem 0.2rem 0.45rem; text-align: center; }
+  .m-cd b { display: block; font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem); line-height: 1; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--blue); }
+  .m-cd span { display: block; margin-top: 0.3rem; font-size: 0.66rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-soft); }
+  .m-timer-n { margin-top: 0.6rem; font-size: 0.85rem; text-align: center; color: var(--ink-soft); }
+
+  /* Pita angka */
+  .m-ribbon { background: var(--sky); border-bottom: 1px solid var(--line); }
+  .m-ribbon-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.5rem 1rem; padding-block: 1.75rem; }
+  @media (min-width: 840px) { .m-ribbon-grid { grid-template-columns: repeat(4, 1fr); padding-block: 2.25rem; } .m-ribbon-grid > div + div { border-left: 1px solid var(--line); padding-left: 1.5rem; } }
+  .m-ribbon b { display: block; font-size: clamp(1.5rem, 1.1rem + 1.6vw, 2.3rem); font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; color: var(--blue); font-variant-numeric: tabular-nums; }
+  .m-ribbon-grid > div > span { display: block; margin-top: 0.3rem; font-size: 0.88rem; color: var(--ink-soft); }
+
+  /* Seksi */
+  .m-sec { padding-block: clamp(4rem, 2.5rem + 6vw, 7.5rem); }
+  .m-sky { background: var(--sky); }
+  .m-blue { position: relative; overflow: clip; isolation: isolate; color: #fff; background: linear-gradient(165deg, var(--blue), var(--blue-ink)); }
+  .m-head { max-width: 46rem; margin-bottom: clamp(2rem, 1.5rem + 2vw, 3.5rem); }
+  .m-center { text-align: center; margin-inline: auto; }
+  .m-kicker { display: inline-flex; align-items: center; gap: 0.6rem; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--teal); }
+  .m-kicker::before { content: ''; width: 1.4rem; height: 0.3rem; border-radius: 999px; background: var(--sun); }
+  .m-kicker-sun { color: var(--sun); }
+  .m-h2 { margin-top: 0.9rem; font-size: clamp(1.9rem, 1.3rem + 2.6vw, 3.2rem); font-weight: 800; line-height: 1.12; letter-spacing: -0.03em; color: var(--blue-ink); text-wrap: balance; }
+  .m-h2 em { font-style: normal; color: var(--blue); background: linear-gradient(transparent 68%, rgb(242 182 48 / 0.45) 68%); }
+  .m-h2-sm { font-size: clamp(1.6rem, 1.2rem + 1.8vw, 2.5rem); }
+  .m-blue .m-h2, .m-final .m-h2 { color: #fff; }
+  .m-blue .m-h2 em, .m-final .m-h2 em { color: var(--sun); background: none; }
+  .m-lead { margin-top: 1.1rem; font-size: clamp(1.03rem, 1rem + 0.3vw, 1.18rem); line-height: 1.7; color: var(--ink-soft); max-width: 40rem; }
+  .m-center .m-lead { margin-inline: auto; }
+  .m-blue .m-lead, .m-final .m-lead { color: #d0def6; }
+  .m-link { display: inline-flex; align-items: center; gap: 0.45rem; margin-top: 1.4rem; font-weight: 700; color: var(--blue); border-bottom: 1.5px solid currentColor; padding-bottom: 0.1rem; }
+
+  /* Kurikulum */
+  .m-kur { display: grid; gap: 1.25rem; }
+  @media (min-width: 880px) { .m-kur { grid-template-columns: repeat(3, 1fr); } }
+  .m-card { position: relative; overflow: hidden; padding: 2rem 1.75rem; border-radius: 1.6rem; background: #fff; border: 1px solid var(--line); box-shadow: 0 22px 44px -30px rgb(19 35 63 / 0.45); }
+  .m-card::after { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 0.35rem; background: linear-gradient(90deg, var(--blue), var(--teal), var(--sun)); }
+  .m-card-no { position: absolute; right: 1.25rem; top: 0.9rem; font-size: 3.6rem; font-weight: 800; color: var(--sky-2); line-height: 1; letter-spacing: -0.04em; }
+  .m-ico { position: relative; display: grid; place-items: center; width: 3.3rem; height: 3.3rem; border-radius: 1rem; background: var(--blue); color: #fff; }
+  .m-ico .icon { width: 1.5rem; height: 1.5rem; }
+  .m-card h3 { margin-top: 1.1rem; font-size: 1.4rem; font-weight: 800; letter-spacing: -0.02em; color: var(--blue-ink); }
+  .m-card-sub { margin-top: 0.2rem; font-weight: 650; color: var(--teal); font-size: 0.95rem; }
+  .m-card p:last-child { margin-top: 0.8rem; line-height: 1.7; color: var(--ink-soft); }
+
+  /* Model */
+  .m-models { display: grid; gap: 1.25rem; max-width: 56rem; margin-inline: auto; }
+  @media (min-width: 760px) { .m-models { grid-template-columns: 1fr 1fr; } }
+  .m-model { display: grid; gap: 0.8rem; align-content: start; padding: 2rem; border-radius: 1.75rem; background: #fff; border: 1px solid var(--line); }
+  .m-model-b { background: var(--blue); color: #fff; border-color: var(--blue); box-shadow: 0 30px 60px -30px rgb(31 78 156 / 0.8); }
+  .m-model-tag { justify-self: start; padding: 0.25rem 0.8rem; border-radius: 999px; font-size: 0.78rem; font-weight: 700; background: var(--sky); color: var(--blue); }
+  .m-model-b .m-model-tag { background: rgb(255 255 255 / 0.15); color: var(--sun); }
+  .m-model h3 { font-size: 1.9rem; font-weight: 800; letter-spacing: -0.03em; color: var(--blue-ink); }
+  .m-model-b h3 { color: #fff; }
+  .m-model > p:not([class]) { line-height: 1.65; color: var(--ink-soft); }
+  .m-model-b > p:not([class]) { color: #d0def6; }
+  .m-model-price { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0.2rem 0.6rem; margin-block: 0.5rem 0.6rem; padding-top: 1rem; border-top: 1px dashed var(--line); }
+  .m-model-b .m-model-price { border-color: rgb(255 255 255 / 0.25); }
+  .m-model-price b { font-size: 2rem; font-weight: 800; letter-spacing: -0.03em; }
+  .m-model-price span { font-size: 0.9rem; color: var(--ink-soft); }
+  .m-model-b .m-model-price span { color: #d0def6; }
+  .m-tagline { margin-top: 2.5rem; text-align: center; font-size: clamp(1.3rem, 1.1rem + 1vw, 1.9rem); font-weight: 800; letter-spacing: -0.02em; color: var(--blue-ink); }
+  .m-tagline em { font-style: normal; color: var(--teal); }
+
+  /* Mengapa */
+  .m-why { display: grid; gap: 3rem; align-items: center; }
+  @media (min-width: 960px) { .m-why { grid-template-columns: 0.9fr 1.1fr; gap: 4.5rem; } }
+  .m-why-photo { position: relative; max-width: 28rem; width: 100%; justify-self: center; }
+  .m-why-photo figure { border-radius: 1.5rem 9rem 1.5rem 1.5rem; overflow: hidden; aspect-ratio: 4 / 5; background: var(--sky-2); }
+  .m-why-photo img { width: 100%; height: 100%; object-fit: cover; }
+  .m-map { position: absolute; right: -0.5rem; bottom: 1.5rem; display: flex; align-items: center; gap: 0.7rem; padding: 0.8rem 1.1rem; border-radius: 1rem; background: #fff; box-shadow: 0 20px 40px -20px rgb(19 35 63 / 0.5); }
+  .m-map .icon { color: var(--teal); width: 1.4rem; height: 1.4rem; }
+  .m-map b { display: block; color: var(--blue-ink); }
+  .m-map small { color: var(--ink-soft); font-size: 0.8rem; }
+  .m-reasons { list-style: none; padding: 0; margin-top: 1.75rem; display: grid; gap: 1.1rem; }
+  .m-reasons li { display: grid; grid-template-columns: auto 1fr; gap: 0.9rem; align-items: start; }
+  .m-reasons h3 { font-size: 1.1rem; font-weight: 750; color: var(--blue-ink); }
+  .m-reasons p { margin-top: 0.15rem; color: var(--ink-soft); line-height: 1.6; }
+  .m-tick { display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%; background: var(--sun); color: var(--blue-ink); }
+  .m-tick .icon { width: 1rem; height: 1rem; stroke-width: 2.6; }
+
+  /* Biaya */
+  .m-price-mark { position: absolute; z-index: -1; right: -8%; bottom: -18%; width: min(55vw, 32rem); height: auto; opacity: 0.06; pointer-events: none; }
+  .m-price-grid { display: grid; gap: 3rem; align-items: center; }
+  @media (min-width: 980px) { .m-price-grid { grid-template-columns: 1fr 1fr; gap: 5rem; } }
+  .m-toggle { margin-top: 2rem; display: inline-flex; padding: 0.3rem; border-radius: 999px; background: rgb(255 255 255 / 0.1); border: 1px solid rgb(255 255 255 / 0.2); }
+  .m-toggle button { padding: 0.6rem 1.25rem; border-radius: 999px; font-weight: 700; font-size: 0.92rem; color: #d0def6; transition: background 250ms, color 250ms; }
+  .m-toggle button[aria-checked='true'] { background: var(--sun); color: var(--blue-ink); }
+  .m-first { margin-top: 1.5rem; }
+  .m-first > p:first-child { font-size: 0.9rem; color: #d0def6; }
+  .m-first-n { font-size: clamp(2.4rem, 1.8rem + 2.4vw, 3.6rem); font-weight: 800; letter-spacing: -0.035em; color: var(--sun); line-height: 1.1; font-variant-numeric: tabular-nums; }
+  .m-first small { display: block; margin-top: 0.35rem; color: #b9cbec; font-size: 0.88rem; }
+  .m-bill { background: #fff; color: var(--ink); border-radius: 1.8rem; padding: clamp(1.5rem, 1rem + 2vw, 2.4rem); box-shadow: 0 40px 80px -30px rgb(0 0 0 / 0.6); }
+  .m-bill-head { font-size: 0.8rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--teal); }
+  .m-bill dl { margin-block: 0.75rem 1.5rem; }
+  .m-bill dl > div { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding-block: 1rem; border-bottom: 1px dashed var(--sky-2); }
+  .m-bill dt { font-weight: 650; line-height: 1.3; }
+  .m-bill dt small { display: block; margin-top: 0.2rem; font-weight: 500; font-size: 0.82rem; color: var(--ink-soft); }
+  .m-bill dd { font-weight: 800; font-size: 1.15rem; letter-spacing: -0.02em; white-space: nowrap; color: var(--blue-ink); }
+  .m-bill-main dd { font-size: 1.65rem; color: var(--blue); }
+  .m-bill-note { margin-top: 1rem; font-size: 0.85rem; color: var(--ink-soft); text-align: center; }
+
+  /* Alur */
+  .m-steps { list-style: none; padding: 0; display: grid; gap: 1rem; }
+  @media (min-width: 720px) { .m-steps { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 1040px) { .m-steps { grid-template-columns: repeat(4, 1fr); } }
+  .m-step { padding: 1.6rem 1.4rem; border-radius: 1.4rem; background: #fff; border: 1px solid var(--line); }
+  .m-step-no { display: grid; place-items: center; width: 2.6rem; height: 2.6rem; border-radius: 50%; background: var(--blue); color: var(--sun); font-weight: 800; font-size: 1.1rem; }
+  .m-step h3 { margin-top: 1rem; font-size: 1.1rem; font-weight: 750; color: var(--blue-ink); }
+  .m-step p { margin-top: 0.4rem; font-size: 0.94rem; line-height: 1.6; color: var(--ink-soft); }
+  .m-wave { margin-top: 2.5rem; display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.25rem; padding: 1.4rem 1.6rem; border-radius: 1.5rem; background: var(--blue); color: #fff; box-shadow: 0 24px 50px -28px rgb(31 78 156 / 0.9); }
+  .m-wave-ico { display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: 1rem; background: var(--sun); color: var(--blue-ink); }
+  .m-wave > div { flex: 1; min-width: 12rem; }
+  .m-wave-n { font-weight: 800; font-size: 1.15rem; }
+  .m-wave-d { color: #d0def6; }
+  .m-wave-s { padding: 0.35rem 0.9rem; border-radius: 999px; background: rgb(255 255 255 / 0.15); font-weight: 700; font-size: 0.85rem; color: var(--sun); }
+
+  /* Yayasan */
+  .m-org { display: grid; gap: 2rem; align-items: center; max-width: 60rem; }
+  @media (min-width: 760px) { .m-org { grid-template-columns: auto 1fr; gap: 3rem; } }
+  .m-org-mark { width: 7rem; height: auto; }
+
+  /* FAQ */
+  .m-faq-wrap { display: grid; gap: 2.5rem; }
+  @media (min-width: 960px) { .m-faq-wrap { grid-template-columns: 0.8fr 1.2fr; gap: 4.5rem; align-items: start; } .m-faq-wrap .m-head { position: sticky; top: 6.5rem; margin-bottom: 0; } }
+  .m-head .m-btn { margin-top: 1.5rem; }
+  .m-q { border-bottom: 1px solid var(--line); }
+  .m-q:first-child { border-top: 1px solid var(--line); }
+  .m-q summary { list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 1.25rem; padding: 1.25rem 0; font-weight: 700; font-size: 1.06rem; line-height: 1.35; cursor: pointer; color: var(--blue-ink); }
+  .m-q summary::-webkit-details-marker { display: none; }
+  .m-q summary .icon { flex: none; width: 1.4rem; height: 1.4rem; color: var(--blue); transition: transform 300ms var(--ease-out); }
+  .m-q[open] summary .icon { transform: rotate(180deg); }
+  .m-a { padding: 0 0 1.35rem; color: var(--ink-soft); line-height: 1.75; max-width: 42rem; }
+  .m-a a { color: var(--blue); text-decoration: underline; text-underline-offset: 3px; }
+  .m-a strong { color: var(--ink); }
+
+  /* Penutup */
+  .m-final { text-align: center; color: #fff; padding-block: clamp(4.5rem, 3rem + 6vw, 8rem); background:
+    radial-gradient(46rem 26rem at 50% 0%, rgb(46 158 143 / 0.35), transparent 65%),
+    linear-gradient(170deg, var(--blue), var(--blue-ink)); }
+  .m-final-in { max-width: 50rem; }
+  .m-final-mark { width: 5rem; height: auto; margin: 0 auto 0.5rem; }
+  .m-final .m-lead { margin-inline: auto; }
+
+  /* Footer */
+  .m-footer { background: #0b1f42; color: #b3c3e0; padding-block: 3rem; font-size: 0.92rem; }
+  .m-footer-in { display: grid; gap: 2rem; }
+  @media (min-width: 900px) { .m-footer-in { grid-template-columns: 1fr 1.3fr 1fr; align-items: start; } }
+  .m-footer img { height: 2.8rem; width: auto; }
+  .m-footer-t { margin-top: 1rem; max-width: 22rem; line-height: 1.6; }
+  .m-footer address { font-style: normal; display: grid; gap: 0.7rem; }
+  .m-footer address p { display: flex; gap: 0.6rem; align-items: flex-start; line-height: 1.5; }
+  .m-footer address .icon { margin-top: 0.2em; color: var(--sun); flex: none; }
+  .m-footer a:hover { color: var(--sun); }
+  .m-footer-l nav { display: flex; flex-wrap: wrap; gap: 0.4rem 1.25rem; }
+  .m-footer-l p { margin-top: 0.9rem; }
+  @media (min-width: 900px) { .m-footer-l nav { justify-content: flex-end; } .m-footer-l { text-align: right; } }
+
+  /* Bilah CTA seluler */
+  .m-mbar { position: fixed; z-index: 50; left: 0; right: 0; bottom: 0; display: flex; padding: 0.7rem 1rem calc(0.7rem + env(safe-area-inset-bottom)); background: rgb(15 42 87 / 0.95); backdrop-filter: blur(10px); transform: translateY(110%); transition: transform 450ms var(--ease-out); }
+  .m-mbar.is-on { transform: none; }
+  .m-mbar .m-btn { flex: 1; }
+  @media (min-width: 900px) { .m-mbar { display: none; } }
+  @media (max-width: 899px) { .m-footer { padding-bottom: 6rem; } }
+</style>

@@ -85,6 +85,27 @@ export const stamInfo = {
   ],
 } as const;
 
+/** PSB SMP Mawaddah Bilingual School (MBS) — sumber: brosur PSB TA 2027/2028 */
+export const mbsInfo = {
+  nama: 'SMP Mawaddah Bilingual School',
+  singkat: 'SMP MBS',
+  tahunAjaran: '2027/2028',
+  admin: { nama: 'Admin PSB', wa: '6285710463077', tampil: '0857-1046-3077' },
+  alamat: 'Jl. Swadaya 1 No. 59, RT 007/RW 01, Pondok Ranggon, Kec. Cipayung, Jakarta Timur 13860',
+  peta: 'https://maps.app.goo.gl/Ru62vWFYwBvFPDsVA',
+  /** Biaya (rupiah) */
+  biaya: {
+    uangMasuk: 7_500_000, // belum termasuk SPP bulan Juli 2027
+    sppBoarding: 1_500_000,
+    sppNonBoarding: 1_100_000,
+    daftarUlang: 2_300_000, // setiap kenaikan kelas
+  },
+  /** Gelombang pendaftaran (WIB). `buka`/`tutup` = hari pertama/terakhir. */
+  gelombang: [
+    { no: 1, buka: '2026-12-18', tutup: '2027-01-31', label: '18 Desember 2026 – 31 Januari 2027', pendek: '18 Des 2026 – 31 Jan 2027' },
+  ],
+} as const;
+
 /** Legalitas yayasan */
 export const legalitas = [
   { label: 'Akta Pendirian', value: 'Akta Notaris Nomor 02, tanggal 8 April 2016', note: 'Notaris Hitler Masya Patrianagara, S.H.' },

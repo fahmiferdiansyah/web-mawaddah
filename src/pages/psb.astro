@@ -8,7 +8,7 @@ import ProgramCard from '../components/ProgramCard.astro';
 import Icon from '../components/Icon.astro';
 import { site, waLink, waLinkTo } from '../data/site';
 
-const tabs = (await getCollection('program', (p) => p.data.pilar === 'pendidikan' && (p.id.startsWith('tabs-') || p.id === 'stam'))).sort((a, b) => a.data.urutan - b.data.urutan);
+const tabs = (await getCollection('program', (p) => p.data.pilar === 'pendidikan' && (p.id.startsWith('tabs-') || p.id === 'stam' || p.id === 'smp-mbs'))).sort((a, b) => a.data.urutan - b.data.urutan);
 const dibuka = tabs.filter((t) => /^P[SM]B Dibuka$/.test(t.data.status ?? ''));
 const berjalan = tabs.filter((t) => !/^P[SM]B Dibuka$/.test(t.data.status ?? ''));
 
@@ -20,9 +20,9 @@ const alur = [
   { t: 'Pengumuman & daftar ulang', d: 'Calon santri yang diterima melakukan daftar ulang dan bersiap masuk asrama.' },
 ];
 ---
-<Base title="PSB & PMB — Penerimaan Santri & Mahasiswa Baru" description="PSB TABS 1 Banjarnegara, TABS 2 Putra Purbalingga, TABS 3 Putri Purbalingga, TABS 5 Cianjur, dan STAM (Sekolah Tadrib Ad Du’at Mawaddah) telah dibuka. Daftar melalui WhatsApp admin Yayasan Mawaddah Indonesia.">
+<Base title="PSB & PMB — Penerimaan Santri & Mahasiswa Baru" description="PSB TABS 1 Banjarnegara, TABS 2 Putra Purbalingga, TABS 3 Putri Purbalingga, TABS 5 Cianjur, SMP Mawaddah Bilingual School, dan STAM (Sekolah Tadrib Ad Du’at Mawaddah) telah dibuka. Daftar melalui WhatsApp admin Yayasan Mawaddah Indonesia.">
   <PageHero eyebrow="PSB & PMB" title="PSB & PMB *telah dibuka.*"
-    lead="Pendaftaran kini dibuka untuk TABS 1 Banjarnegara, TABS 2 Putra Purbalingga, TABS 3 Putri Purbalingga, TABS 5 Cianjur (Penerimaan Santri Baru), serta STAM — program kaderisasi da’i setingkat D2 di Graha Mawaddah (Penerimaan Mahasiswa Baru)."
+    lead="Pendaftaran kini dibuka untuk TABS 1 Banjarnegara, TABS 2 Putra Purbalingga, TABS 3 Putri Purbalingga, TABS 5 Cianjur (Penerimaan Santri Baru), SMP Mawaddah Bilingual School (PSB TA 2027/2028, khusus putra), serta STAM — program kaderisasi da’i setingkat D2 di Graha Mawaddah (Penerimaan Mahasiswa Baru)."
     crumbs={[{ href: '/pendidikan/', label: 'Pendidikan' }]}>
     <div class="cluster" data-reveal style="--i:4">
       <a class="btn" href="#cabang"><Icon name="chat" /> Hubungi Admin Cabang</a>
@@ -46,7 +46,7 @@ const alur = [
             {t.id !== 'stam' && t.data.wa && <p class="oc-loc small"><Icon name="chat" /> Admin: <a class="oc-peta" href={waLinkTo(t.data.wa, `Assalamu’alaikum, saya ingin bertanya tentang PSB ${t.data.title}.`)} target="_blank" rel="noopener">{t.data.wa.replace(/^62/, '0').replace(/^(\d{4})(\d{4})(\d+)$/, '$1-$2-$3')}</a></p>}
             <div class="cluster">
               <a class="btn btn-sm" target={t.id === 'stam' ? undefined : '_blank'} rel={t.id === 'stam' ? undefined : 'noopener'} href={t.id === 'stam' ? '/daftar-stam/' : t.data.wa ? waLinkTo(t.data.wa, `Assalamu’alaikum, saya ingin mendaftar ${t.id === 'stam' ? 'PMB' : 'PSB'} ${t.data.title}.`) : waLink(`Assalamu’alaikum, saya ingin mendaftar ${t.id === 'stam' ? 'PMB' : 'PSB'} ${t.data.title}.`)}>{t.id === 'stam' ? 'Isi formulir' : 'Daftar'}</a>
-              <a class="link small" href={`/${t.id}/`}>Profil pesantren <Icon name="arrow-right" /></a>
+              <a class="link small" href={`/${t.id}/`}>{t.id === 'smp-mbs' ? 'Profil sekolah' : 'Profil pesantren'} <Icon name="arrow-right" /></a>
             </div>
           </div>
         </article>
