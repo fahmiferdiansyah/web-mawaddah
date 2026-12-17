@@ -90,11 +90,15 @@ export const mbsInfo = {
   nama: 'SMP Mawaddah Bilingual School',
   singkat: 'SMP MBS',
   tahunAjaran: '2027/2028',
-  admin: { nama: 'Admin PSB', wa: '6285710463077', tampil: '0857-1046-3077' },
+  /** Admin & rekening pendaftaran sama dengan STAM */
+  admin: stamInfo.admin[0],
+  rekening: stamInfo.rekening,
+  atasNama: stamInfo.atasNama,
   alamat: 'Jl. Swadaya 1 No. 59, RT 007/RW 01, Pondok Ranggon, Kec. Cipayung, Jakarta Timur 13860',
   peta: 'https://maps.app.goo.gl/Ru62vWFYwBvFPDsVA',
   /** Biaya (rupiah) */
   biaya: {
+    pendaftaran: stamInfo.biaya.pendaftaran, // sama dengan STAM
     uangMasuk: 7_500_000, // belum termasuk SPP bulan Juli 2027
     sppBoarding: 1_500_000,
     sppNonBoarding: 1_100_000,

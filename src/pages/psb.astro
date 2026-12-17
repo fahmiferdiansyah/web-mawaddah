@@ -9,13 +9,15 @@ import Icon from '../components/Icon.astro';
 import { site, waLink, waLinkTo } from '../data/site';
 
 const tabs = (await getCollection('program', (p) => p.data.pilar === 'pendidikan' && (p.id.startsWith('tabs-') || p.id === 'stam' || p.id === 'smp-mbs'))).sort((a, b) => a.data.urutan - b.data.urutan);
+/** Cabang dengan formulir pendaftaran online */
+const formulir: Record<string, string> = { stam: '/daftar-stam/', 'smp-mbs': '/daftar-smp-mbs/' };
 const dibuka = tabs.filter((t) => /^P[SM]B Dibuka$/.test(t.data.status ?? ''));
 const berjalan = tabs.filter((t) => !/^P[SM]B Dibuka$/.test(t.data.status ?? ''));
 
 // [PLACEHOLDER] Alur umum — sesuaikan dengan ketentuan panitia PSB
 const alur = [
   { t: 'Hubungi admin PSB & PMB', d: 'Tanyakan brosur, persyaratan, dan rincian biaya melalui WhatsApp.' },
-  { t: 'Isi formulir pendaftaran', d: 'STAM: isi formulir online di situs ini. TABS: lengkapi data lewat admin.' },
+  { t: 'Isi formulir pendaftaran', d: 'STAM & SMP MBS: isi formulir online di situs ini. TABS: lengkapi data lewat admin.' },
   { t: 'Tes & wawancara', d: 'Calon santri mengikuti tes bacaan Al-Qur’an dan wawancara bersama orang tua.' },
   { t: 'Pengumuman & daftar ulang', d: 'Calon santri yang diterima melakukan daftar ulang dan bersiap masuk asrama.' },
 ];
@@ -27,6 +29,7 @@ const alur = [
     <div class="cluster" data-reveal style="--i:4">
       <a class="btn" href="#cabang"><Icon name="chat" /> Hubungi Admin Cabang</a>
       <a class="btn" href="/daftar-stam/"><Icon name="arrow-right" /> Formulir STAM</a>
+      <a class="btn" href="/daftar-smp-mbs/"><Icon name="arrow-right" /> Formulir SMP MBS</a>
       <a class="btn btn-ghost-light" href="#alur">Lihat alur pendaftaran</a>
     </div>
   </PageHero>
@@ -45,7 +48,7 @@ const alur = [
               : <p class="oc-loc small"><Icon name="map-pin" /> {t.data.lokasi}</p>}
             {t.id !== 'stam' && t.data.wa && <p class="oc-loc small"><Icon name="chat" /> Admin: <a class="oc-peta" href={waLinkTo(t.data.wa, `Assalamu’alaikum, saya ingin bertanya tentang PSB ${t.data.title}.`)} target="_blank" rel="noopener">{t.data.wa.replace(/^62/, '0').replace(/^(\d{4})(\d{4})(\d+)$/, '$1-$2-$3')}</a></p>}
             <div class="cluster">
-              <a class="btn btn-sm" target={t.id === 'stam' ? undefined : '_blank'} rel={t.id === 'stam' ? undefined : 'noopener'} href={t.id === 'stam' ? '/daftar-stam/' : t.data.wa ? waLinkTo(t.data.wa, `Assalamu’alaikum, saya ingin mendaftar ${t.id === 'stam' ? 'PMB' : 'PSB'} ${t.data.title}.`) : waLink(`Assalamu’alaikum, saya ingin mendaftar ${t.id === 'stam' ? 'PMB' : 'PSB'} ${t.data.title}.`)}>{t.id === 'stam' ? 'Isi formulir' : 'Daftar'}</a>
+              <a class="btn btn-sm" target={formulir[t.id] ? undefined : '_blank'} rel={formulir[t.id] ? undefined : 'noopener'} href={formulir[t.id] ? formulir[t.id] : t.data.wa ? waLinkTo(t.data.wa, `Assalamu’alaikum, saya ingin mendaftar ${t.id === 'stam' ? 'PMB' : 'PSB'} ${t.data.title}.`) : waLink(`Assalamu’alaikum, saya ingin mendaftar ${t.id === 'stam' ? 'PMB' : 'PSB'} ${t.data.title}.`)}>{formulir[t.id] ? 'Isi formulir' : 'Daftar'}</a>
               <a class="link small" href={`/${t.id}/`}>{t.id === 'smp-mbs' ? 'Profil sekolah' : 'Profil pesantren'} <Icon name="arrow-right" /></a>
             </div>
           </div>

@@ -1,0 +1,345 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import Icon from '../components/Icon.astro';
+import { mbsInfo, waLinkTo } from '../data/site';
+import { SUPABASE_URL, SUPABASE_KEY } from '../lib/config';
+
+// Kunci publishable Supabase aman di sisi klien: tabel dikunci RLS,
+// publik hanya bisa memanggil fungsi daftar_mbs() (kirim data, tidak bisa membaca).
+// Skema: supabase/tambahan-pendaftar-mbs.sql
+
+const { admin, biaya, tahunAjaran } = mbsInfo;
+const rp = (n: number) => 'Rp' + n.toLocaleString('id-ID');
+const tanya = (t: string) => waLinkTo(admin.wa, t);
+
+const komitmen = [
+  'Mendukung putra kami mengikuti seluruh program SMP Mawaddah Bilingual School: Kurikulum Dikbud, I’dad Lughowi LIPIA, dan Cambridge Curriculum.',
+  'Bersedia menaati tata tertib sekolah (dan tata tertib asrama bagi program Boarding).',
+  'Bersedia menunaikan kewajiban biaya pendidikan sesuai ketentuan yang berlaku.',
+  'Bersedia bekerja sama dengan sekolah dalam pembinaan akhlak dan ibadah putra kami.',
+  'Bersedia hadir dalam pertemuan orang tua/wali yang diadakan sekolah.',
+];
+const berkas = [
+  { k: 'akta', l: 'Akta kelahiran calon siswa', h: 'Foto atau scan yang jelas dan terbaca.', req: true },
+  { k: 'kk', l: 'Kartu Keluarga (KK)', h: 'Foto/scan Kartu Keluarga yang memuat nama calon siswa.', req: true },
+  { k: 'pasfoto', l: 'Pas foto terbaru calon siswa', h: 'Foto digital berlatar polos. Cetakan diserahkan saat daftar ulang.', req: true },
+  { k: 'rapor', l: 'Rapor SD/MI kelas 5–6 (atau ijazah/SKL)', h: 'Boleh menyusul bila belum ada.', req: false },
+  { k: 'ktp_ortu', l: 'KTP orang tua/wali', h: 'Opsional, foto/scan yang jelas.', req: false },
+  { k: 'lainnya', l: 'Dokumen pendukung lainnya', h: 'Opsional, misalnya sertifikat hafalan atau prestasi.', req: false },
+];
+const sumberInfo = ['Brosur', 'Instagram/Media sosial', 'Website', 'Teman/Keluarga', 'Kajian/Masjid'];
+---
+<Base title={`Formulir Pendaftaran SMP Mawaddah Bilingual School TA ${tahunAjaran}`} description={`Formulir pendaftaran online SMP Mawaddah Bilingual School (khusus putra) Tahun Ajaran ${tahunAjaran}, program Boarding dan Non-Boarding.`}>
+  <PageHero eyebrow={`PSB SMP MBS · TA ${tahunAjaran} · Khusus Putra`} title="Formulir pendaftaran *SMP MBS.*"
+    lead="Diisi oleh orang tua/wali calon siswa. Isi data dengan benar; data langsung diterima panitia PSB SMP Mawaddah Bilingual School."
+    crumbs={[{ href: '/psb/', label: 'PSB & PMB' }, { href: '/smp-mbs/', label: 'SMP MBS' }]} />
+
+  <section class="section-tight">
+    <div class="container narrow">
+      <form id="form-mbs" novalidate class="form" autocomplete="on">
+        <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" class="hp" />
+
+        <fieldset>
+          <legend>A. Pilihan program</legend>
+          <div class="opts prog">
+            <label><input type="radio" name="program" value="Boarding" required /> <span><b>Boarding</b> (pesantren terpadu) · SPP {rp(biaya.sppBoarding)}/bulan</span></label>
+            <label><input type="radio" name="program" value="Non-Boarding" /> <span><b>Non-Boarding</b> (reguler) · SPP {rp(biaya.sppNonBoarding)}/bulan</span></label>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>B. Data calon siswa</legend>
+          <div class="g2">
+            <div class="field"><label for="nama_lengkap">Nama lengkap <span class="req">*</span></label><input class="input" id="nama_lengkap" name="nama_lengkap" required /><span class="hint">Sesuai akta kelahiran.</span></div>
+            <div class="field"><label for="nama_panggilan">Nama panggilan</label><input class="input" id="nama_panggilan" name="nama_panggilan" /></div>
+            <div class="field"><label for="tempat_lahir">Tempat lahir <span class="req">*</span></label><input class="input" id="tempat_lahir" name="tempat_lahir" required /></div>
+            <div class="field"><label for="tanggal_lahir">Tanggal lahir <span class="req">*</span></label><input class="input" type="date" id="tanggal_lahir" name="tanggal_lahir" required /></div>
+            <div class="field"><span class="label">Jenis kelamin <span class="req">*</span></span>
+              <div class="opts"><label><input type="radio" name="jenis_kelamin" value="Laki-laki" required /> Laki-laki</label></div><span class="hint">SMP MBS khusus putra.</span></div>
+            <div class="field"><label for="anak_ke">Anak ke- / dari berapa bersaudara</label><input class="input" id="anak_ke" name="anak_ke" placeholder="mis. 2 dari 3" /></div>
+            <div class="field"><label for="nik">NIK calon siswa <span class="req">*</span></label><input class="input" id="nik" name="nik" inputmode="numeric" maxlength="16" required /><span class="hint">16 digit, tertera di Kartu Keluarga.</span></div>
+            <div class="field"><label for="nomor_kk">Nomor KK <span class="req">*</span></label><input class="input" id="nomor_kk" name="nomor_kk" inputmode="numeric" maxlength="16" required /><span class="hint">16 digit sesuai Kartu Keluarga.</span></div>
+            <div class="field"><label for="nisn">NISN</label><input class="input" id="nisn" name="nisn" inputmode="numeric" maxlength="10" /><span class="hint">10 digit, bila sudah ada.</span></div>
+          </div>
+          <div class="field"><label for="alamat">Alamat lengkap <span class="req">*</span></label><textarea class="input" id="alamat" name="alamat" rows="3" required></textarea></div>
+          <div class="g2">
+            <div class="field"><label for="desa">Desa/Kelurahan</label><input class="input" id="desa" name="desa" /></div>
+            <div class="field"><label for="kecamatan">Kecamatan</label><input class="input" id="kecamatan" name="kecamatan" /></div>
+            <div class="field"><label for="kota">Kota/Kabupaten <span class="req">*</span></label><input class="input" id="kota" name="kota" required /></div>
+            <div class="field"><label for="provinsi">Provinsi <span class="req">*</span></label><input class="input" id="provinsi" name="provinsi" required /></div>
+            <div class="field"><label for="kode_pos">Kode pos</label><input class="input" id="kode_pos" name="kode_pos" inputmode="numeric" maxlength="5" /></div>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>C. Asal sekolah</legend>
+          <div class="g2">
+            <div class="field"><label for="sekolah_nama">Nama SD/MI <span class="req">*</span></label><input class="input" id="sekolah_nama" name="sekolah_nama" required /></div>
+            <div class="field"><label for="sekolah_kota">Kota/Kabupaten sekolah</label><input class="input" id="sekolah_kota" name="sekolah_kota" /></div>
+            <div class="field"><label for="sekolah_npsn">NPSN sekolah</label><input class="input" id="sekolah_npsn" name="sekolah_npsn" inputmode="numeric" maxlength="8" /><span class="hint">Opsional.</span></div>
+            <div class="field"><label for="sekolah_lulus">Tahun lulus <span class="req">*</span></label><input class="input" id="sekolah_lulus" name="sekolah_lulus" inputmode="numeric" maxlength="4" placeholder="2027" required /></div>
+          </div>
+          <div class="field"><label for="sekolah_lain">Pendidikan nonformal (TPQ, rumah tahfizh, dll.)</label><input class="input" id="sekolah_lain" name="sekolah_lain" /></div>
+        </fieldset>
+
+        <fieldset>
+          <legend>D. Kemampuan calon siswa</legend>
+          <div class="field"><span class="label">Kemampuan membaca Al-Qur’an <span class="req">*</span></span>
+            <div class="opts">{['Sangat Baik', 'Baik', 'Cukup', 'Perlu Bimbingan'].map((v, i) => <label><input type="radio" name="baca_quran" value={v} required={i === 0} /> {v}</label>)}</div></div>
+          <div class="field"><label for="hafalan_juz">Jumlah hafalan saat ini (juz)</label><input class="input" id="hafalan_juz" name="hafalan_juz" inputmode="decimal" /></div>
+          <div class="g2">
+            <div class="field"><span class="label">Bahasa Arab</span>
+              <div class="opts">{['Baik', 'Cukup', 'Dasar', 'Belum Bisa'].map((v) => <label><input type="radio" name="bahasa_arab" value={v} /> {v}</label>)}</div></div>
+            <div class="field"><span class="label">Bahasa Inggris</span>
+              <div class="opts">{['Baik', 'Cukup', 'Dasar', 'Belum Bisa'].map((v) => <label><input type="radio" name="bahasa_inggris" value={v} /> {v}</label>)}</div></div>
+          </div>
+          <div class="field"><label for="prestasi">Prestasi (jika ada)</label><textarea class="input" id="prestasi" name="prestasi" rows="2"></textarea></div>
+        </fieldset>
+
+        <fieldset>
+          <legend>E. Data orang tua/wali</legend>
+          <p class="sub">Ayah</p>
+          <div class="g2">
+            <div class="field"><label for="ayah_nama">Nama <span class="req">*</span></label><input class="input" id="ayah_nama" name="ayah_nama" required /></div>
+            <div class="field"><label for="ayah_pekerjaan">Pekerjaan</label><input class="input" id="ayah_pekerjaan" name="ayah_pekerjaan" /></div>
+            <div class="field"><label for="ayah_wa">No. WhatsApp</label><input class="input" id="ayah_wa" name="ayah_wa" type="tel" inputmode="tel" /></div>
+          </div>
+          <p class="sub">Ibu</p>
+          <div class="g2">
+            <div class="field"><label for="ibu_nama">Nama <span class="req">*</span></label><input class="input" id="ibu_nama" name="ibu_nama" required /></div>
+            <div class="field"><label for="ibu_pekerjaan">Pekerjaan</label><input class="input" id="ibu_pekerjaan" name="ibu_pekerjaan" /></div>
+            <div class="field"><label for="ibu_wa">No. WhatsApp</label><input class="input" id="ibu_wa" name="ibu_wa" type="tel" inputmode="tel" /></div>
+          </div>
+          <p class="sub">Wali <span class="hint">(isi bila calon siswa tinggal bersama wali)</span></p>
+          <div class="g2">
+            <div class="field"><label for="wali_nama">Nama wali</label><input class="input" id="wali_nama" name="wali_nama" /></div>
+            <div class="field"><label for="wali_hubungan">Hubungan dengan calon siswa</label><input class="input" id="wali_hubungan" name="wali_hubungan" /></div>
+          </div>
+          <div class="g2">
+            <div class="field"><label for="whatsapp">WhatsApp utama yang dihubungi panitia <span class="req">*</span></label><input class="input" id="whatsapp" name="whatsapp" type="tel" inputmode="tel" required autocomplete="tel" placeholder="08xxxxxxxxxx" /></div>
+            <div class="field"><label for="email">Email orang tua/wali</label><input class="input" id="email" name="email" type="email" autocomplete="email" /></div>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>F. Kesehatan dan harapan</legend>
+          <div class="field"><label for="kesehatan">Riwayat penyakit, alergi, atau kebutuhan khusus</label><textarea class="input" id="kesehatan" name="kesehatan" rows="2" placeholder="Tulis “tidak ada” bila tidak ada"></textarea></div>
+          <div class="field"><label for="alasan">Mengapa memilih SMP Mawaddah Bilingual School? <span class="req">*</span></label><textarea class="input" id="alasan" name="alasan" rows="3" required></textarea></div>
+          <div class="field"><label for="harapan">Harapan orang tua untuk putranya</label><textarea class="input" id="harapan" name="harapan" rows="3"></textarea></div>
+          <div class="field"><span class="label">Mengetahui SMP MBS dari</span>
+            <div class="opts">{sumberInfo.map((v) => <label><input type="checkbox" name="sumber" value={v} /> {v}</label>)}</div></div>
+        </fieldset>
+
+        <fieldset>
+          <legend>G. Komitmen orang tua/wali</legend>
+          <p class="sub">Kami menyatakan bahwa:</p>
+          <div class="opts col">{komitmen.map((k) => <label><input type="checkbox" name="komitmen" required /> {k}</label>)}</div>
+        </fieldset>
+
+        <fieldset>
+          <legend>H. Berkas persyaratan</legend>
+          <p class="hint">Unggah foto atau scan berkas berikut (JPG, PNG, atau PDF; maksimal 2 MB per berkas — foto dikecilkan otomatis). Berkas bertanda * wajib diunggah.</p>
+          {berkas.map((b) => (
+            <div class="field upl">
+              <label for={`f_${b.k}`}>{b.l} {b.req && <span class="req">*</span>}</label>
+              <input class="input" type="file" id={`f_${b.k}`} name={`f_${b.k}`} data-berkas={b.k} data-req={b.req ? '1' : ''} accept="image/jpeg,image/png,application/pdf" />
+              <span class="hint">{b.h}</span>
+            </div>
+          ))}
+        </fieldset>
+
+        <fieldset>
+          <legend>Ketentuan pendaftaran lainnya</legend>
+          <ul class="info">
+            <li><strong>Formulir pendaftaran:</strong> halaman ini adalah formulir pendaftaran resmi SMP Mawaddah Bilingual School.</li>
+            <li><strong>Biaya pendaftaran:</strong> {rp(biaya.pendaftaran)}, transfer ke rekening <strong>Bank Syariah Indonesia (BSI) {mbsInfo.rekening}</strong> a.n. {mbsInfo.atasNama}. Kirim bukti transfer ke admin dengan menyebut nomor pendaftaran.</li>
+            <li><strong>Ujian masuk:</strong> calon siswa yang lolos seleksi administrasi akan mengikuti ujian masuk, meliputi:
+              <ol class="info-sub">
+                <li><strong>Ujian tertulis:</strong> materi dasar yang dipelajari di SD/MI, dilaksanakan melalui Google Form.</li>
+                <li><strong>Wawancara:</strong> menggali motivasi dan kesiapan calon siswa bersama orang tua/wali.</li>
+                <li><strong>Tes wawasan keagamaan:</strong> materi dasar keislaman tingkat SD/MI.</li>
+              </ol>
+              Jadwal, teknis pelaksanaan, dan ketentuan ujian akan disampaikan panitia setelah seleksi administrasi.</li>
+            <li><strong>Admin PSB:</strong> <a class="link" href={tanya('Assalamu’alaikum Ustadz, saya ingin bertanya tentang pendaftaran SMP Mawaddah Bilingual School.')} target="_blank" rel="noopener">{admin.nama} · {admin.tampil}</a></li>
+          </ul>
+        </fieldset>
+
+        <fieldset>
+          <legend>I. Pernyataan</legend>
+          <p>Dengan mengisi formulir ini, saya selaku orang tua/wali menyatakan bahwa seluruh data yang saya berikan adalah benar dan dapat dipertanggungjawabkan, serta bersedia mengikuti seluruh proses seleksi dan ketentuan SMP Mawaddah Bilingual School Tahun Ajaran {tahunAjaran}.</p>
+          <label class="opts"><input type="checkbox" name="pernyataan" required /> Saya menyetujui pernyataan di atas. <span class="req">*</span></label>
+        </fieldset>
+
+        <p id="form-error" class="error-text" role="alert" hidden></p>
+        <button class="btn" type="submit" id="kirim"><Icon name="arrow-right" /> Kirim pendaftaran</button>
+        <p class="hint">Data hanya digunakan panitia PSB SMP MBS untuk proses seleksi. Ada kendala? <a class="link" href={tanya('Assalamu’alaikum Ustadz, saya mengalami kendala mengisi formulir pendaftaran SMP Mawaddah Bilingual School.')} target="_blank" rel="noopener">Hubungi {admin.nama}</a> ({admin.tampil}).</p>
+      </form>
+
+      <div id="sukses" class="done" hidden tabindex="-1">
+        <span class="ok"><Icon name="heart" /></span>
+        <h2 class="display">Alhamdulillah, pendaftaran terkirim.</h2>
+        <p>Nomor pendaftaran:</p>
+        <p class="nomor serif" id="nomor"></p>
+        <p>Simpan nomor ini. Berkas sudah kami terima dan panitia akan menghubungi Anda melalui WhatsApp. Langkah berikutnya: transfer biaya pendaftaran {rp(biaya.pendaftaran)} ke <strong>BSI {mbsInfo.rekening}</strong> a.n. {mbsInfo.atasNama}, lalu kirim bukti transfer ke admin dengan menyebut nomor pendaftaran.</p>
+        <a class="btn" id="wa-konfirmasi" href="#" target="_blank" rel="noopener"><Icon name="chat" /> Kirim bukti ke {admin.nama}</a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script is:inline define:vars={{ SUPABASE_URL, SUPABASE_KEY, WA: admin.wa }}>
+  (function () {
+    var form = document.getElementById('form-mbs');
+    var err = document.getElementById('form-error');
+    var btn = document.getElementById('kirim');
+    var $ = function (n) { return form.elements[n]; };
+    var val = function (n) { return ($(n) && $(n).value || '').trim(); };
+    var radio = function (n) { var r = form.querySelector('input[name="' + n + '"]:checked'); return r ? r.value : ''; };
+    var checks = function (n) { return Array.prototype.map.call(form.querySelectorAll('input[name="' + n + '"]:checked'), function (c) { return c.value; }); };
+
+    // ---------- Unggah berkas ----------
+    var MAKS = 2 * 1024 * 1024;
+    var folder = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function (c) { var r = Math.random() * 16 | 0; return (c === 'x' ? r : (r & 3 | 8)).toString(16); });
+    var berkasPath = {}, dokumenNama = [], terunggah = {};
+    var labelBerkas = { akta: 'Akta kelahiran', kk: 'Kartu Keluarga', pasfoto: 'Pas foto', rapor: 'Rapor/ijazah', ktp_ortu: 'KTP orang tua', lainnya: 'Dokumen lainnya' };
+    function berkasErr(msg) { var e = new Error(msg); e.berkas = true; return e; }
+
+    function kecilkan(file) {
+      if (!/^image\/(jpeg|png)$/.test(file.type)) return Promise.resolve(file);
+      return new Promise(function (resolve) {
+        var img = new Image(), url = URL.createObjectURL(file);
+        img.onload = function () {
+          var w = img.naturalWidth, h = img.naturalHeight, sk = Math.min(1, 1600 / Math.max(w, h));
+          if (sk === 1 && file.size <= MAKS) { URL.revokeObjectURL(url); return resolve(file); }
+          var c = document.createElement('canvas'); c.width = Math.round(w * sk); c.height = Math.round(h * sk);
+          var g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+          URL.revokeObjectURL(url);
+          c.toBlob(function (b) { resolve(b || file); }, 'image/jpeg', 0.82);
+        };
+        img.onerror = function () { URL.revokeObjectURL(url); resolve(file); };
+        img.src = url;
+      });
+    }
+
+    function unggahSatu(key, file) {
+      if (terunggah[key] && terunggah[key].file === file) { berkasPath[key] = terunggah[key].path; return Promise.resolve(); }
+      return kecilkan(file).then(function (blob) {
+        var tipe = blob.type;
+        if (!/^(image\/(jpeg|png)|application\/pdf)$/.test(tipe)) throw berkasErr(labelBerkas[key] + ': format harus JPG, PNG, atau PDF.');
+        if (blob.size > MAKS) throw berkasErr(labelBerkas[key] + ': ukuran berkas lebih dari 2 MB. Kecilkan berkas lalu coba lagi.');
+        var ext = tipe === 'application/pdf' ? 'pdf' : tipe === 'image/png' ? 'png' : 'jpg';
+        var path = folder + '/' + key + '.' + ext;
+        return fetch(SUPABASE_URL + '/storage/v1/object/berkas-mbs/' + path, {
+          method: 'POST',
+          headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY, 'Content-Type': tipe },
+          body: blob
+        }).then(function (r) {
+          if (!r.ok) throw berkasErr(labelBerkas[key] + ': gagal diunggah. Coba lagi atau hubungi admin.');
+          berkasPath[key] = path; terunggah[key] = { file: file, path: path };
+        });
+      });
+    }
+
+    function uploadSemua() {
+      berkasPath = {}; dokumenNama = [];
+      var tugas = [];
+      form.querySelectorAll('input[data-berkas]').forEach(function (inp) {
+        var f = inp.files && inp.files[0];
+        if (f) { dokumenNama.push(labelBerkas[inp.dataset.berkas]); tugas.push(unggahSatu(inp.dataset.berkas, f)); }
+      });
+      return Promise.all(tugas);
+    }
+
+    function fail(msg, el) { err.textContent = msg; err.hidden = false; if (el) { el.setAttribute('aria-invalid', 'true'); el.focus(); } else err.scrollIntoView({ block: 'center' }); }
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      err.hidden = true;
+      form.querySelectorAll('[aria-invalid]').forEach(function (x) { x.removeAttribute('aria-invalid'); });
+      var radios = {}; form.querySelectorAll('input[type=radio][required]').forEach(function (r) { radios[r.name] = 1; });
+      if (!radio('program')) return fail('Pilih program Boarding atau Non-Boarding.', form.querySelector('input[name="program"]'));
+      var reqs = form.querySelectorAll('input[required]:not([type=radio]):not([type=checkbox]), textarea[required]');
+      for (var i = 0; i < reqs.length; i++) if (!reqs[i].value.trim()) return fail('Mohon lengkapi kolom bertanda *.', reqs[i]);
+      for (var n in radios) if (!radio(n)) return fail('Mohon pilih salah satu pilihan yang bertanda *.', form.querySelector('input[name="' + n + '"]'));
+      if (!/^\d{16}$/.test(val('nik'))) return fail('NIK harus 16 digit angka.', $('nik'));
+      if (!/^\d{16}$/.test(val('nomor_kk'))) return fail('Nomor KK harus 16 digit angka.', $('nomor_kk'));
+      if (val('nisn') && !/^\d{10}$/.test(val('nisn'))) return fail('NISN harus 10 digit angka (kosongkan bila belum ada).', $('nisn'));
+      if (val('whatsapp').replace(/\D/g, '').length < 9) return fail('Nomor WhatsApp belum valid.', $('whatsapp'));
+      var kom = form.querySelectorAll('input[name=komitmen]');
+      for (var k = 0; k < kom.length; k++) if (!kom[k].checked) return fail('Seluruh komitmen pada bagian G harus disetujui.', kom[k]);
+      if (!$('pernyataan').checked) return fail('Pernyataan pada bagian I harus disetujui.', $('pernyataan'));
+
+      var inputs = form.querySelectorAll('input[data-berkas]');
+      for (var f = 0; f < inputs.length; f++) {
+        var fl = inputs[f].files && inputs[f].files[0];
+        if (!fl && inputs[f].dataset.req) return fail('Berkas ' + labelBerkas[inputs[f].dataset.berkas] + ' wajib diunggah.', inputs[f]);
+      }
+
+      var payload = {
+        website: val('website'), program: radio('program'),
+        nama_lengkap: val('nama_lengkap'), nama_panggilan: val('nama_panggilan'), tempat_lahir: val('tempat_lahir'), tanggal_lahir: val('tanggal_lahir'),
+        jenis_kelamin: radio('jenis_kelamin'), anak_ke: val('anak_ke'), nik: val('nik'), nomor_kk: val('nomor_kk'), nisn: val('nisn'),
+        alamat: val('alamat'), desa: val('desa'), kecamatan: val('kecamatan'), kota: val('kota'), provinsi: val('provinsi'), kode_pos: val('kode_pos'),
+        whatsapp: val('whatsapp'), email: val('email'),
+        asal_sekolah: { nama: val('sekolah_nama'), kota: val('sekolah_kota'), npsn: val('sekolah_npsn'), tahun_lulus: val('sekolah_lulus'), nonformal: val('sekolah_lain') },
+        kemampuan: { baca_quran: radio('baca_quran'), hafalan_juz: val('hafalan_juz'), bahasa_arab: radio('bahasa_arab'), bahasa_inggris: radio('bahasa_inggris'), prestasi: val('prestasi') },
+        orang_tua: { ayah: { nama: val('ayah_nama'), pekerjaan: val('ayah_pekerjaan'), wa: val('ayah_wa') },
+          ibu: { nama: val('ibu_nama'), pekerjaan: val('ibu_pekerjaan'), wa: val('ibu_wa') },
+          wali: { nama: val('wali_nama'), hubungan: val('wali_hubungan') } },
+        motivasi: { alasan: val('alasan'), harapan: val('harapan'), sumber: checks('sumber') },
+        kesehatan: val('kesehatan'),
+        komitmen_setuju: true, dokumen: [], berkas: {}, pernyataan_setuju: true
+      };
+
+      btn.disabled = true; btn.setAttribute('aria-busy', 'true');
+      uploadSemua().then(function () {
+        payload.dokumen = dokumenNama; payload.berkas = berkasPath;
+        return fetch(SUPABASE_URL + '/rest/v1/rpc/daftar_mbs', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY },
+          body: JSON.stringify({ p: payload })
+        });
+      }).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+        .then(function (res) {
+          if (!res.ok) {
+            var m = (res.j && res.j.message) || '';
+            return fail(/sudah terdaftar/.test(m) ? 'NIK ini sudah terdaftar. Jika merasa belum mendaftar, hubungi admin.' : 'Pendaftaran belum terkirim. Periksa data lalu coba lagi, atau hubungi admin.', null);
+          }
+          document.getElementById('nomor').textContent = res.j;
+          document.getElementById('wa-konfirmasi').href = 'https://wa.me/' + WA + '?text=' + encodeURIComponent('Assalamu’alaikum Ustadz, saya telah mendaftarkan putra saya di SMP Mawaddah Bilingual School (' + payload.program + ') dengan nomor pendaftaran ' + res.j + ' a.n. ' + payload.nama_lengkap + '. Berikut bukti transfer biaya pendaftaran.');
+          form.hidden = true;
+          var s = document.getElementById('sukses'); s.hidden = false; s.focus(); window.scrollTo({ top: 0, behavior: 'smooth' });
+        })
+        .catch(function (e) { fail(e && e.berkas ? e.message : 'Koneksi bermasalah. Periksa internet Anda lalu coba lagi.', null); })
+        .finally(function () { btn.disabled = false; btn.removeAttribute('aria-busy'); });
+    });
+  })();
+</script>
+
+<style>
+  .narrow { max-width: 52rem; }
+  .form { display: grid; gap: var(--s-6); }
+  fieldset { display: grid; gap: var(--s-4); margin: 0; padding: var(--s-6); border: 0; border-radius: var(--r-lg); background: #fff; box-shadow: var(--shadow-1); min-width: 0; }
+  legend { float: left; width: 100%; padding: 0; margin-bottom: var(--s-2); font-weight: 700; font-size: 1.2rem; color: var(--rose); }
+  fieldset > legend + * { clear: both; }
+  .g2 { display: grid; gap: var(--s-4); }
+  @media (min-width: 640px) { .g2 { grid-template-columns: 1fr 1fr; } }
+  .opts { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; }
+  .opts.col { flex-direction: column; }
+  .opts label { display: inline-flex; align-items: flex-start; gap: 0.55rem; font-weight: 450; }
+  .opts input { width: 1.15rem; height: 1.15rem; margin-top: 0.2rem; accent-color: var(--rose); flex: none; }
+  .prog { display: grid; gap: var(--s-3); }
+  @media (min-width: 640px) { .prog { grid-template-columns: 1fr 1fr; } }
+  .prog label { padding: var(--s-4); border-radius: var(--r-md); box-shadow: inset 0 0 0 1px var(--line-strong); cursor: pointer; }
+  .prog label:has(input:checked) { box-shadow: inset 0 0 0 2px var(--rose); background: rgb(211 164 40 / 0.06); }
+  .sub { font-weight: 650; margin: 0; }
+  .upl { gap: 0.3rem; }
+  .info { margin: 0; padding-left: 1.2rem; display: grid; gap: var(--s-3); }
+  .info-sub { margin: var(--s-2) 0; padding-left: 1.2rem; display: grid; gap: var(--s-2); }
+  .hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+  .done { display: grid; gap: var(--s-4); justify-items: start; padding: var(--s-7); border-radius: var(--r-lg); background: #fff; box-shadow: var(--shadow-2); outline: none; }
+  .done[hidden], .form[hidden] { display: none; }
+  .ok { display: grid; place-items: center; width: 3.5rem; height: 3.5rem; border-radius: 50%; background: var(--grad-rose); color: #fff; }
+  .nomor { font-size: var(--step-3); font-weight: 700; letter-spacing: 0.04em; }
+</style>

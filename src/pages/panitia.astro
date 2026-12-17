@@ -34,6 +34,7 @@ import Base from '../layouts/Base.astro';
         </header>
         <nav class="tabs" role="tablist" aria-label="Menu portal">
           <button role="tab" data-tab="pendaftar" aria-selected="true">Pendaftar STAM</button>
+          <button role="tab" data-tab="mbs" aria-selected="false">Pendaftar SMP MBS</button>
           <button role="tab" data-tab="artikel" aria-selected="false">Artikel Kabar</button>
           <button role="tab" data-tab="staf" aria-selected="false" id="tab-staf" hidden>Staf</button>
         </nav>
@@ -46,6 +47,17 @@ import Base from '../layouts/Base.astro';
           </div>
           <p class="small muted" id="p-count"></p>
           <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Nomor</th><th>Nama</th><th>Kota</th><th>WhatsApp</th><th>Daftar</th><th>Status</th></tr></thead><tbody id="p-body"></tbody></table></div>
+        </section>
+
+        <section id="t-mbs" class="pane" hidden>
+          <div class="tools">
+            <input class="input" id="m-cari" type="search" placeholder="Cari nama, NIK, nomor, WhatsApp…" />
+            <select class="input" id="m-prog"><option value="">Semua program</option><option>Boarding</option><option>Non-Boarding</option></select>
+            <select class="input" id="m-status"><option value="">Semua status</option><option>Baru</option><option>Administrasi</option><option>Lulus Administrasi</option><option>Tidak Lulus</option></select>
+            <button class="btn btn-ghost btn-sm" id="m-csv">Unduh CSV</button>
+          </div>
+          <p class="small muted" id="m-count"></p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Nomor</th><th>Nama</th><th>Program</th><th>Asal SD/MI</th><th>WhatsApp</th><th>Daftar</th><th>Status</th></tr></thead><tbody id="m-body"></tbody></table></div>
         </section>
 
         <section id="t-artikel" class="pane" hidden>
@@ -84,6 +96,7 @@ import Base from '../layouts/Base.astro';
   let uid = '';
   let nama = '';
   let pendaftar: any[] = [];
+  let mbs: any[] = [];
   let artikel: any[] = [];
 
   // ---------- Sesi ----------
@@ -99,7 +112,7 @@ import Base from '../layouts/Base.astro';
     $('tab-staf').hidden = peran !== 'admin';
     show('v-app');
     window.dispatchEvent(new Event('akun:refresh'));
-    loadPendaftar(); loadArtikel();
+    loadPendaftar(); loadMbs(); loadArtikel();
   }
 
   $('f-login').addEventListener('submit', async (e) => {
@@ -122,7 +135,7 @@ import Base from '../layouts/Base.astro';
   // ---------- Tab ----------
   document.querySelectorAll<HTMLButtonElement>('[data-tab]').forEach((b) => b.addEventListener('click', () => {
     document.querySelectorAll<HTMLButtonElement>('[data-tab]').forEach((x) => x.setAttribute('aria-selected', String(x === b)));
-    ['pendaftar', 'artikel', 'staf'].forEach((t) => ($('t-' + t).hidden = t !== b.dataset.tab));
+    ['pendaftar', 'mbs', 'artikel', 'staf'].forEach((t) => ($('t-' + t).hidden = t !== b.dataset.tab));
     if (b.dataset.tab === 'staf') loadStaf();
   }));
 
@@ -185,6 +198,73 @@ import Base from '../layouts/Base.astro';
     const cell = (v: unknown) => { let s = String(v ?? ''); if (/^[=+\-@]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
     const csv = [cols.join(','), ...pendaftar.map((r) => cols.map((c) => cell(r[c])).join(','))].join('\r\n');
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv' })); a.download = 'pendaftar-stam.csv'; a.click();
+  });
+
+  // ---------- Pendaftar SMP MBS (supabase/tambahan-pendaftar-mbs.sql) ----------
+  async function loadMbs() {
+    const { data, error } = await supabase.from('pendaftar_mbs').select('*').order('created_at', { ascending: false });
+    if (error) { $('m-count').textContent = 'Gagal memuat: ' + error.message; return; }
+    mbs = data ?? []; renderMbs();
+  }
+  function renderMbs() {
+    const q = ($('m-cari') as HTMLInputElement).value.toLowerCase();
+    const st = ($('m-status') as HTMLSelectElement).value;
+    const pg = ($('m-prog') as HTMLSelectElement).value;
+    const rows = mbs.filter((r) => (!st || r.status === st) && (!pg || r.program === pg) && (!q || [r.nama_lengkap, r.nik, r.nomor, r.whatsapp, r.kota, r.asal_sekolah?.nama].join(' ').toLowerCase().includes(q)));
+    $('m-count').textContent = `${rows.length} dari ${mbs.length} pendaftar · ${mbs.filter((r) => r.program === 'Boarding').length} Boarding · ${mbs.filter((r) => r.program === 'Non-Boarding').length} Non-Boarding`;
+    $('m-body').innerHTML = rows.map((r) => `<tr tabindex="0" data-id="${r.id}"><td>${esc(r.nomor)}</td><td><strong>${esc(r.nama_lengkap)}</strong></td><td>${esc(r.program)}</td><td>${esc(r.asal_sekolah?.nama)}</td><td>${esc(r.whatsapp)}</td><td>${tgl(r.created_at)}</td><td><span class="pill">${esc(r.hasil_seleksi || r.status)}</span></td></tr>`).join('') || '<tr><td colspan="7" class="muted">Belum ada data.</td></tr>';
+  }
+  ['m-cari', 'm-status', 'm-prog'].forEach((i) => $(i).addEventListener('input', renderMbs));
+  $('m-body').addEventListener('click', (e) => { const tr = (e.target as HTMLElement).closest('tr[data-id]') as HTMLElement | null; if (tr) detailMbs(tr.dataset.id!); });
+  $('m-body').addEventListener('keydown', (e) => { if (e.key === 'Enter') (e.target as HTMLElement).click(); });
+
+  function detailMbs(id: string) {
+    const r = mbs.find((x) => x.id === id); if (!r) return;
+    const sk = r.asal_sekolah || {}, kb = r.kemampuan || {}, ot = r.orang_tua || {}, mt = r.motivasi || {};
+    const edit = peran === 'admin' || peran === 'panitia';
+    const wa = String(r.whatsapp).replace(/\D/g, '').replace(/^0/, '62');
+    openDlg(`
+      <div class="dlg-head"><h2>${esc(r.nama_lengkap)}</h2>
+      <p class="muted">${esc(r.nomor)} · <strong>${esc(r.program)}</strong> · mendaftar ${tgl(r.created_at)} · <a class="link" href="https://wa.me/${wa}" target="_blank" rel="noopener">WhatsApp orang tua</a></p></div>
+      <h3>Data calon siswa</h3><dl class="kvs">${kv('Panggilan', r.nama_panggilan)}${kv('TTL', `${r.tempat_lahir}, ${tgl(r.tanggal_lahir)}`)}${kv('Jenis kelamin', r.jenis_kelamin)}${kv('Anak ke-', r.anak_ke)}${kv('NIK', r.nik)}${kv('No. KK', r.nomor_kk)}${kv('NISN', r.nisn)}${kv('Alamat', `${r.alamat}, ${r.desa || ''} ${r.kecamatan || ''} ${r.kota}, ${r.provinsi} ${r.kode_pos || ''}`)}</dl>
+      <h3>Asal sekolah</h3><dl class="kvs">${kv('SD/MI', `${sk.nama || ''}${sk.kota ? ', ' + sk.kota : ''}`)}${kv('NPSN', sk.npsn)}${kv('Tahun lulus', sk.tahun_lulus)}${kv('Nonformal', sk.nonformal)}</dl>
+      <h3>Kemampuan</h3><dl class="kvs">${kv('Baca Al-Qur’an', kb.baca_quran)}${kv('Hafalan (juz)', kb.hafalan_juz)}${kv('Bahasa Arab', kb.bahasa_arab)}${kv('Bahasa Inggris', kb.bahasa_inggris)}${kv('Prestasi', kb.prestasi)}</dl>
+      <h3>Orang tua/wali</h3><dl class="kvs">${kv('Ayah', `${ot.ayah?.nama || ''} · ${ot.ayah?.pekerjaan || ''} · ${ot.ayah?.wa || ''}`)}${kv('Ibu', `${ot.ibu?.nama || ''} · ${ot.ibu?.pekerjaan || ''} · ${ot.ibu?.wa || ''}`)}${kv('Wali', ot.wali?.nama ? `${ot.wali.nama} (${ot.wali.hubungan || ''})` : '')}${kv('WA utama', r.whatsapp)}${kv('Email', r.email)}</dl>
+      <h3>Kesehatan & harapan</h3><dl class="kvs">${kv('Kesehatan', r.kesehatan)}${kv('Alasan', mt.alasan)}${kv('Harapan', mt.harapan)}${kv('Tahu dari', (mt.sumber || []).join(', '))}${kv('Dokumen', (r.dokumen || []).join(', '))}</dl>
+      <h3>Berkas persyaratan</h3><div id="mf-berkas" class="muted">Memuat…</div>
+      <h3>Bagian panitia</h3>
+      <form id="mf" class="stack" novalidate>
+        <div class="g2"><div class="field"><label for="mf-st">Status</label><select class="input" id="mf-st" ${edit ? '' : 'disabled'}>${['Baru', 'Administrasi', 'Lulus Administrasi', 'Tidak Lulus'].map((s) => `<option ${s === r.status ? 'selected' : ''}>${s}</option>`).join('')}</select></div>
+        <div class="field"><label for="mf-hs">Hasil seleksi</label><select class="input" id="mf-hs" ${edit ? '' : 'disabled'}>${['', 'Diterima', 'Tidak Diterima'].map((s) => `<option value="${s}" ${s === (r.hasil_seleksi || '') ? 'selected' : ''}>${s || '—'}</option>`).join('')}</select></div></div>
+        <div class="field"><label for="mf-ct">Catatan panitia</label><textarea class="input" id="mf-ct" rows="3" ${edit ? '' : 'disabled'}>${esc(r.catatan_panitia || '')}</textarea></div>
+        <p class="error-text" id="mf-err" role="alert" hidden></p>
+        <div class="cluster dlg-foot">${edit ? '<button class="btn btn-sm" type="submit">Simpan</button>' : ''}<button class="btn btn-ghost btn-sm" type="button" data-close>Tutup</button></div>
+      </form>`);
+    const namaBerkas: Record<string, string> = { akta: 'Akta kelahiran', kk: 'Kartu Keluarga', pasfoto: 'Pas foto', rapor: 'Rapor/ijazah', ktp_ortu: 'KTP orang tua', lainnya: 'Dokumen lainnya' };
+    const bk = Object.entries((r.berkas || {}) as Record<string, string>);
+    if (!bk.length) $('mf-berkas').textContent = 'Tidak ada berkas diunggah.';
+    else supabase.storage.from('berkas-mbs').createSignedUrls(bk.map(([, path]) => path), 3600).then(({ data, error }) => {
+      if (error || !data) { $('mf-berkas').textContent = 'Gagal memuat berkas.'; return; }
+      $('mf-berkas').innerHTML = '<ul>' + bk.map(([k], i) => `<li>${data[i]?.signedUrl ? `<a class="link" href="${data[i].signedUrl}" target="_blank" rel="noopener">${esc(namaBerkas[k] || k)}</a>` : esc(namaBerkas[k] || k) + ' (gagal)'}</li>`).join('') + '</ul>';
+    });
+    $('mf').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const { error } = await supabase.from('pendaftar_mbs').update({ status: ($('mf-st') as HTMLSelectElement).value, hasil_seleksi: ($('mf-hs') as HTMLSelectElement).value || null, catatan_panitia: ($('mf-ct') as HTMLTextAreaElement).value.trim() || null }).eq('id', id);
+      if (error) { $('mf-err').textContent = error.message; $('mf-err').hidden = false; return; }
+      closeDlg(); loadMbs();
+    });
+  }
+  $('m-csv').addEventListener('click', () => {
+    const cols: [string, (r: any) => unknown][] = [
+      ['nomor', (r) => r.nomor], ['created_at', (r) => r.created_at], ['program', (r) => r.program], ['status', (r) => r.status], ['hasil_seleksi', (r) => r.hasil_seleksi],
+      ['nama_lengkap', (r) => r.nama_lengkap], ['nama_panggilan', (r) => r.nama_panggilan], ['tempat_lahir', (r) => r.tempat_lahir], ['tanggal_lahir', (r) => r.tanggal_lahir],
+      ['nik', (r) => r.nik], ['nomor_kk', (r) => r.nomor_kk], ['nisn', (r) => r.nisn], ['alamat', (r) => r.alamat], ['kota', (r) => r.kota], ['provinsi', (r) => r.provinsi],
+      ['asal_sd_mi', (r) => r.asal_sekolah?.nama], ['tahun_lulus', (r) => r.asal_sekolah?.tahun_lulus], ['ayah', (r) => r.orang_tua?.ayah?.nama], ['ibu', (r) => r.orang_tua?.ibu?.nama],
+      ['whatsapp', (r) => r.whatsapp], ['email', (r) => r.email], ['catatan_panitia', (r) => r.catatan_panitia],
+    ];
+    const cell = (v: unknown) => { let s = String(v ?? ''); if (/^[=+\-@]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
+    const csv = [cols.map((c) => c[0]).join(','), ...mbs.map((r) => cols.map((c) => cell(c[1](r))).join(','))].join('\r\n');
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv' })); a.download = 'pendaftar-smp-mbs.csv'; a.click();
   });
 
   // ---------- Artikel ----------

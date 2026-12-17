@@ -20,12 +20,12 @@ const rp = (n: number) => 'Rp' + n.toLocaleString('id-ID');
 const g1 = gelombang[0];
 
 const pesan = {
-  tanya: `Assalamu’alaikum, saya ingin bertanya tentang PSB SMP Mawaddah Bilingual School TA ${tahunAjaran}.`,
-  daftar: `Assalamu’alaikum, saya ingin mendaftarkan putra saya di SMP Mawaddah Bilingual School TA ${tahunAjaran}. Mohon informasi formulir dan persyaratannya.`,
-  boarding: `Assalamu’alaikum, saya ingin mendaftar SMP Mawaddah Bilingual School program Boarding TA ${tahunAjaran}.`,
-  non: `Assalamu’alaikum, saya ingin mendaftar SMP Mawaddah Bilingual School program Non-Boarding TA ${tahunAjaran}.`,
+  tanya: `Assalamu’alaikum Ustadz, saya ingin bertanya tentang PSB SMP Mawaddah Bilingual School TA ${tahunAjaran}.`,
+  boarding: `Assalamu’alaikum Ustadz, saya ingin bertanya tentang program Boarding SMP Mawaddah Bilingual School TA ${tahunAjaran}.`,
+  non: `Assalamu’alaikum Ustadz, saya ingin bertanya tentang program Non-Boarding SMP Mawaddah Bilingual School TA ${tahunAjaran}.`,
 };
 const wa = (k: keyof typeof pesan) => waLinkTo(admin.wa, pesan[k]);
+const FORM = '/daftar-smp-mbs/';
 
 const kurikulum = [
   { no: '01', ikon: 'book', judul: 'Kurikulum Dikbud', sub: 'Pendidikan nasional berstandar tinggi', teks: 'Mata pelajaran nasional diajarkan sesuai standar pemerintah, sehingga ijazah dan jenjang lanjutan putra Anda tetap terjamin.' },
@@ -42,19 +42,22 @@ const alasan = [
 ] as const;
 
 const alur = [
-  { judul: 'Chat admin PSB', teks: 'Hubungi admin melalui WhatsApp untuk meminta formulir dan informasi lengkap.' },
-  { judul: 'Isi formulir & berkas', teks: 'Lengkapi data calon siswa dan berkas yang diminta panitia.' },
-  { judul: 'Seleksi & pengumuman', teks: 'Ikuti tahapan seleksi sesuai jadwal yang disampaikan panitia.' },
-  { judul: 'Pembayaran & daftar ulang', teks: 'Lunasi uang masuk, lalu putra Anda siap memulai tahun ajaran baru.' },
+  { judul: 'Isi formulir online', teks: 'Data calon siswa, orang tua/wali, asal sekolah, dan unggah berkas, semuanya dari ponsel.' },
+  { judul: 'Bayar pendaftaran', teks: `${rp(biaya.pendaftaran)} ke rekening resmi, lalu kirim bukti transfer ke admin.` },
+  { judul: 'Seleksi administrasi', teks: 'Panitia memeriksa kelengkapan data dan berkas calon siswa.' },
+  { judul: 'Ujian masuk', teks: 'Tiga tahap: ujian tertulis via Google Form, wawancara, dan tes wawasan keagamaan dasar.' },
+  { judul: 'Daftar ulang & mulai belajar', teks: `Lolos seleksi, lakukan daftar ulang dan bergabung di TA ${tahunAjaran}.` },
 ] as const;
 
 const faq = [
   { q: 'Siapa yang bisa mendaftar?', a: `SMP Mawaddah Bilingual School <strong>khusus putra</strong>, untuk calon siswa yang akan masuk jenjang SMP pada Tahun Ajaran ${tahunAjaran}.` },
-  { q: 'Berapa biaya pendidikannya?', a: `Uang masuk <strong>${rp(biaya.uangMasuk)}</strong> (belum termasuk SPP bulan Juli 2027). SPP bulanan <strong>${rp(biaya.sppBoarding)}</strong> untuk Boarding dan <strong>${rp(biaya.sppNonBoarding)}</strong> untuk Non-Boarding. Daftar ulang ${rp(biaya.daftarUlang)} setiap kenaikan kelas.` },
+  { q: 'Berapa biaya pendidikannya?', a: `Biaya pendaftaran ${rp(biaya.pendaftaran)}. Uang masuk <strong>${rp(biaya.uangMasuk)}</strong> (belum termasuk SPP bulan Juli 2027). SPP bulanan <strong>${rp(biaya.sppBoarding)}</strong> untuk Boarding dan <strong>${rp(biaya.sppNonBoarding)}</strong> untuk Non-Boarding. Daftar ulang ${rp(biaya.daftarUlang)} setiap kenaikan kelas.` },
   { q: 'Apa beda Boarding dan Non-Boarding?', a: 'Boarding adalah pesantren terpadu: siswa tinggal di asrama dan dibina sepanjang hari. Non-Boarding adalah program reguler: siswa belajar di sekolah lalu pulang ke rumah. Kurikulumnya sama.' },
   { q: 'Kurikulum apa saja yang dipakai?', a: 'Tiga kurikulum: Kurikulum Dikbud (nasional), I’dad Lughowi LIPIA untuk penguatan bahasa Arab, dan Cambridge Curriculum untuk bahasa Inggris dan kompetensi global.' },
   { q: 'Kapan pendaftaran dibuka?', a: `Gelombang pertama dibuka <strong>${g1.label}</strong>.` },
-  { q: 'Bagaimana cara mendaftar?', a: `Hubungi admin PSB melalui WhatsApp di <a href="${wa('daftar')}" target="_blank" rel="noopener">${admin.tampil}</a>. Admin akan mengirim formulir, persyaratan, dan jadwal seleksi.` },
+  { q: 'Bagaimana cara mendaftar dan membayar?', a: `Isi <a href="${FORM}">formulir pendaftaran online</a>, lalu transfer biaya pendaftaran ${rp(biaya.pendaftaran)} ke <strong>BSI ${mbsInfo.rekening}</strong> a.n. ${mbsInfo.atasNama}. Kirim bukti transfer ke ${admin.nama} melalui WhatsApp (${admin.tampil}). Bayarlah hanya ke rekening resmi ini.` },
+  { q: 'Bagaimana ujian masuknya?', a: 'Ada tiga tahap: ujian tertulis (materi dasar SD/MI, melalui Google Form), wawancara untuk menggali motivasi dan kesiapan calon siswa bersama orang tua/wali, serta tes wawasan keagamaan dasar. Jadwal disampaikan panitia setelah seleksi administrasi.' },
+  { q: 'Berkas apa yang perlu disiapkan?', a: 'Akta kelahiran, Kartu Keluarga, dan pas foto calon siswa. Rapor SD/MI kelas 5–6 atau ijazah/SKL dan KTP orang tua boleh menyusul.' },
   { q: 'Di mana lokasi sekolah?', a: `Di Graha Mawaddah, ${mbsInfo.alamat}. <a href="${mbsInfo.peta}" target="_blank" rel="noopener">Buka di Google Maps</a>.` },
 ];
 
@@ -115,7 +118,7 @@ const waves = gelombang.map((g) => ({ no: g.no, label: g.label, start: `${g.buka
         <a href="#alur">Cara Daftar</a>
         <a href="#faq">Tanya Jawab</a>
       </nav>
-      <a class="m-btn m-btn-sun m-btn-sm" href={wa('daftar')} target="_blank" rel="noopener"><Icon name="chat" /> <span>Daftar<span class="m-hide-sm"> Sekarang</span></span></a>
+      <a class="m-btn m-btn-sun m-btn-sm" href={FORM}><span>Daftar<span class="m-hide-sm"> Sekarang</span></span> <Icon name="arrow-right" /></a>
     </div>
   </header>
 
@@ -133,8 +136,8 @@ const waves = gelombang.map((g) => ({ no: g.no, label: g.label, start: `${g.buka
           SMP berasrama dan reguler <strong>khusus putra</strong> di Jakarta Timur, dengan <strong>tiga kurikulum</strong> dalam satu sekolah: nasional, bahasa Arab I’dad Lughowi LIPIA, dan Cambridge.
         </p>
         <div class="m-cta-row m-rise" style="--d:270ms">
-          <a class="m-btn m-btn-sun m-btn-lg" href={wa('daftar')} target="_blank" rel="noopener"><Icon name="chat" /> Daftar via WhatsApp</a>
-          <a class="m-btn m-btn-ghost m-btn-lg" href="#biaya">Lihat biaya <Icon name="arrow-right" /></a>
+          <a class="m-btn m-btn-sun m-btn-lg" href={FORM}>Daftar Online Sekarang <Icon name="arrow-right" /></a>
+          <a class="m-btn m-btn-ghost m-btn-lg" href={wa('tanya')} target="_blank" rel="noopener"><Icon name="chat" /> Chat Ustadz</a>
         </div>
         <ul class="m-hero-points m-rise" style="--d:360ms">
           <li><Icon name="check" /> Khusus putra</li>
@@ -208,14 +211,16 @@ const waves = gelombang.map((g) => ({ no: g.no, label: g.label, start: `${g.buka
           <h3>Boarding</h3>
           <p>Tinggal di asrama, dibina sepanjang hari: ibadah berjamaah, pembiasaan bahasa, dan kemandirian.</p>
           <p class="m-model-price"><b>{rp(biaya.sppBoarding)}</b><span>SPP per bulan</span></p>
-          <a class="m-btn m-btn-sun m-btn-block" href={wa('boarding')} target="_blank" rel="noopener"><Icon name="chat" /> Tanya program Boarding</a>
+          <a class="m-btn m-btn-sun m-btn-block" href={FORM}>Daftar program Boarding <Icon name="arrow-right" /></a>
+          <a class="m-model-ask" href={wa('boarding')} target="_blank" rel="noopener"><Icon name="chat" /> Tanya dulu ke Ustadz</a>
         </article>
         <article class="m-model" data-reveal style="--i:1">
           <p class="m-model-tag">Reguler</p>
           <h3>Non-Boarding</h3>
           <p>Belajar di sekolah pada jam pelajaran, lalu pulang dan tetap dekat dengan keluarga setiap hari.</p>
           <p class="m-model-price"><b>{rp(biaya.sppNonBoarding)}</b><span>SPP per bulan</span></p>
-          <a class="m-btn m-btn-blue m-btn-block" href={wa('non')} target="_blank" rel="noopener"><Icon name="chat" /> Tanya program Non-Boarding</a>
+          <a class="m-btn m-btn-blue m-btn-block" href={FORM}>Daftar program Non-Boarding <Icon name="arrow-right" /></a>
+          <a class="m-model-ask" href={wa('non')} target="_blank" rel="noopener"><Icon name="chat" /> Tanya dulu ke Ustadz</a>
         </article>
       </div>
       <p class="m-tagline" data-reveal>Pilihan tepat untuk <em>masa depan anak Anda.</em></p>
@@ -251,13 +256,13 @@ const waves = gelombang.map((g) => ({ no: g.no, label: g.label, start: `${g.buka
       <div class="m-price-copy" data-reveal>
         <p class="m-kicker m-kicker-sun">Biaya pendidikan</p>
         <h2 class="m-h2">Biaya yang jelas, <em>tertulis terbuka.</em></h2>
-        <p class="m-lead">Tidak ada angka yang disembunyikan. Pilih model pendidikan untuk melihat perkiraan pembayaran pertama.</p>
+        <p class="m-lead">Tidak ada angka yang disembunyikan. Pilih model pendidikan untuk melihat perkiraan pembayaran setelah putra Anda diterima.</p>
         <div class="m-toggle" role="radiogroup" aria-label="Pilih model pendidikan">
           <button type="button" role="radio" aria-checked="true" data-plan="b">Boarding</button>
           <button type="button" role="radio" aria-checked="false" data-plan="n">Non-Boarding</button>
         </div>
         <div class="m-first">
-          <p>Perkiraan pembayaran pertama</p>
+          <p>Perkiraan pembayaran saat diterima</p>
           <p class="m-first-n" data-first data-b={rp(biaya.uangMasuk + biaya.sppBoarding)} data-n={rp(biaya.uangMasuk + biaya.sppNonBoarding)}>{rp(biaya.uangMasuk + biaya.sppBoarding)}</p>
           <small>Uang masuk {rp(biaya.uangMasuk)} + SPP bulan Juli 2027 (<span data-spp data-b={rp(biaya.sppBoarding)} data-n={rp(biaya.sppNonBoarding)}>{rp(biaya.sppBoarding)}</span>)</small>
         </div>
@@ -266,13 +271,20 @@ const waves = gelombang.map((g) => ({ no: g.no, label: g.label, start: `${g.buka
       <div class="m-bill" data-reveal style="--i:1">
         <p class="m-bill-head">Rincian biaya · TA {tahunAjaran}</p>
         <dl>
+          <div><dt>Pendaftaran <small>sekali bayar</small></dt><dd>{rp(biaya.pendaftaran)}</dd></div>
           <div class="m-bill-main"><dt>Uang masuk <small>Belum termasuk SPP bulan Juli 2027</small></dt><dd>{rp(biaya.uangMasuk)}</dd></div>
           <div><dt>SPP Boarding <small>per bulan</small></dt><dd>{rp(biaya.sppBoarding)}</dd></div>
           <div><dt>SPP Non-Boarding <small>per bulan</small></dt><dd>{rp(biaya.sppNonBoarding)}</dd></div>
           <div><dt>Daftar ulang <small>setiap kenaikan kelas</small></dt><dd>{rp(biaya.daftarUlang)}</dd></div>
         </dl>
-        <a class="m-btn m-btn-sun m-btn-block m-btn-lg" href={wa('daftar')} target="_blank" rel="noopener"><Icon name="chat" /> Daftarkan Putra Saya</a>
-        <p class="m-bill-note">Ketentuan pembayaran lengkap disampaikan langsung oleh admin PSB.</p>
+        <a class="m-btn m-btn-sun m-btn-block m-btn-lg" href={FORM}>Daftarkan Putra Saya <Icon name="arrow-right" /></a>
+        <div class="m-rek">
+          <p>Transfer biaya pendaftaran hanya ke rekening resmi:</p>
+          <button type="button" class="m-copy" data-copy={mbsInfo.rekening}>
+            <span><b>BSI {mbsInfo.rekening}</b><small>a.n. {mbsInfo.atasNama}</small></span>
+            <span class="m-copy-l"><Icon name="copy" /> <span data-copy-label>Salin</span></span>
+          </button>
+        </div>
       </div>
     </div>
   </section>
@@ -282,7 +294,7 @@ const waves = gelombang.map((g) => ({ no: g.no, label: g.label, start: `${g.buka
     <div class="m-wrap">
       <header class="m-head m-center" data-reveal>
         <p class="m-kicker">Cara mendaftar</p>
-        <h2 class="m-h2">Empat langkah <em>menuju bangku SMP MBS.</em></h2>
+        <h2 class="m-h2">Lima langkah <em>menuju bangku SMP MBS.</em></h2>
       </header>
       <ol class="m-steps">
         {alur.map((a, i) => (
@@ -324,8 +336,8 @@ const waves = gelombang.map((g) => ({ no: g.no, label: g.label, start: `${g.buka
       <header class="m-head" data-reveal>
         <p class="m-kicker">Tanya jawab</p>
         <h2 class="m-h2">Yang paling sering <em>ditanyakan.</em></h2>
-        <p class="m-lead">Belum menemukan jawabannya? Tanyakan langsung kepada admin PSB.</p>
-        <a class="m-btn m-btn-blue" href={wa('tanya')} target="_blank" rel="noopener"><Icon name="chat" /> Chat admin PSB</a>
+        <p class="m-lead">Belum menemukan jawabannya? Tanyakan langsung kepada ustadz kami.</p>
+        <a class="m-btn m-btn-blue" href={wa('tanya')} target="_blank" rel="noopener"><Icon name="chat" /> Chat Ustadz</a>
       </header>
       <div class="m-faq" data-reveal style="--i:1">
         {faq.map((f, i) => (
@@ -345,7 +357,11 @@ const waves = gelombang.map((g) => ({ no: g.no, label: g.label, start: `${g.buka
       <h2 class="m-h2">Satu langkah hari ini, <em>bekal seumur hidup untuk putra Anda.</em></h2>
       <p class="m-lead">PSB SMP Mawaddah Bilingual School TA {tahunAjaran} · Gelombang pertama {g1.label}.</p>
       <div class="m-cta-row m-cta-center">
-        <a class="m-btn m-btn-sun m-btn-lg" href={wa('daftar')} target="_blank" rel="noopener"><Icon name="chat" /> Hubungi Admin · {admin.tampil}</a>
+        <a class="m-btn m-btn-sun m-btn-lg" href={FORM}>Daftar SMP MBS Sekarang <Icon name="arrow-right" /></a>
+      </div>
+      <p class="m-or">Atau tanya langsung kepada ustadz:</p>
+      <div class="m-cta-row m-cta-center m-cta-wa">
+        <a class="m-btn m-btn-ghost" href={wa('tanya')} target="_blank" rel="noopener"><Icon name="chat" /> {admin.nama} · {admin.tampil}</a>
       </div>
     </div>
   </section>
@@ -369,7 +385,8 @@ const waves = gelombang.map((g) => ({ no: g.no, label: g.label, start: `${g.buka
 
   <!-- Bilah CTA seluler -->
   <div class="m-mbar" data-mbar>
-    <a class="m-btn m-btn-sun" href={wa('daftar')} target="_blank" rel="noopener"><Icon name="chat" /> Daftar via WhatsApp</a>
+    <a class="m-btn m-btn-sun" href={FORM}>Daftar SMP MBS Sekarang <Icon name="arrow-right" /></a>
+    <a class="m-mbar-wa" href={wa('tanya')} target="_blank" rel="noopener" aria-label="Chat ustadz via WhatsApp"><Icon name="chat" /></a>
   </div>
 </Base>
 
@@ -617,12 +634,22 @@ const waves = gelombang.map((g) => ({ no: g.no, label: g.label, start: `${g.buka
   .m-bill dt small { display: block; margin-top: 0.2rem; font-weight: 500; font-size: 0.82rem; color: var(--ink-soft); }
   .m-bill dd { font-weight: 800; font-size: 1.15rem; letter-spacing: -0.02em; white-space: nowrap; color: var(--blue-ink); }
   .m-bill-main dd { font-size: 1.65rem; color: var(--blue); }
-  .m-bill-note { margin-top: 1rem; font-size: 0.85rem; color: var(--ink-soft); text-align: center; }
+  .m-rek { margin-top: 1.3rem; font-size: 0.85rem; color: var(--ink-soft); }
+  .m-copy { margin-top: 0.5rem; width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 0.85rem 1rem; text-align: left; border-radius: 1rem; background: var(--sky); border: 1px dashed var(--blue); color: var(--ink); transition: background 200ms; }
+  .m-copy b { display: block; font-size: 1.05rem; letter-spacing: 0.02em; color: var(--blue-ink); }
+  .m-copy small { color: var(--ink-soft); font-size: 0.8rem; }
+  .m-copy-l { display: inline-flex; align-items: center; gap: 0.4rem; font-weight: 700; color: var(--blue); flex: none; }
+  .m-copy.is-copied { background: #e2f5ef; border-color: var(--teal); }
+  @media (hover: hover) { .m-copy:hover { background: var(--sky-2); } }
+  .m-model-ask { justify-self: center; display: inline-flex; align-items: center; gap: 0.45rem; font-size: 0.9rem; font-weight: 650; color: var(--blue); }
+  .m-model-b .m-model-ask { color: #d0def6; }
+  .m-or { margin-top: 1.75rem; font-size: 0.92rem; color: #b9cbec; }
+  .m-final .m-cta-wa { margin-top: 0.9rem; }
 
   /* Alur */
   .m-steps { list-style: none; padding: 0; display: grid; gap: 1rem; }
   @media (min-width: 720px) { .m-steps { grid-template-columns: repeat(2, 1fr); } }
-  @media (min-width: 1040px) { .m-steps { grid-template-columns: repeat(4, 1fr); } }
+  @media (min-width: 1080px) { .m-steps { grid-template-columns: repeat(5, 1fr); gap: 0.9rem; } }
   .m-step { padding: 1.6rem 1.4rem; border-radius: 1.4rem; background: #fff; border: 1px solid var(--line); }
   .m-step-no { display: grid; place-items: center; width: 2.6rem; height: 2.6rem; border-radius: 50%; background: var(--blue); color: var(--sun); font-weight: 800; font-size: 1.1rem; }
   .m-step h3 { margin-top: 1rem; font-size: 1.1rem; font-weight: 750; color: var(--blue-ink); }
@@ -678,7 +705,9 @@ const waves = gelombang.map((g) => ({ no: g.no, label: g.label, start: `${g.buka
   /* Bilah CTA seluler */
   .m-mbar { position: fixed; z-index: 50; left: 0; right: 0; bottom: 0; display: flex; padding: 0.7rem 1rem calc(0.7rem + env(safe-area-inset-bottom)); background: rgb(15 42 87 / 0.95); backdrop-filter: blur(10px); transform: translateY(110%); transition: transform 450ms var(--ease-out); }
   .m-mbar.is-on { transform: none; }
+  .m-mbar { gap: 0.6rem; }
   .m-mbar .m-btn { flex: 1; }
+  .m-mbar-wa { display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: 50%; background: #25d366; color: #fff; flex: none; }
   @media (min-width: 900px) { .m-mbar { display: none; } }
   @media (max-width: 899px) { .m-footer { padding-bottom: 6rem; } }
 </style>
