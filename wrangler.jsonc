@@ -1,0 +1,12 @@
+// Konfigurasi deploy Cloudflare Workers untuk mawaddah.or.id (situs statis Astro).
+// Cloudflare menjalankan `npm run build` lalu `npx wrangler deploy`, yang mengunggah isi folder dist/.
+// File ini wajib ada: tanpanya wrangler mencoba memasang adaptor @astrojs/cloudflare secara otomatis,
+// dan sejak Desember 2026 langkah otomatis itu gagal.
+{
+  "name": "web-mawaddah",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page"
+  }
+}
